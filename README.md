@@ -85,7 +85,9 @@ The application will use four main tables.
 
 ## Team Collaboration
 
-All four team members will contribute to frontend and backend development. Tasks will be managed through the GitHub project board, where team members can select available issues, create feature branches, and submit pull requests for review.
+All four team members contribute to frontend and backend development. We use GitHub Issues and Milestones to organize tasks. Each person claims an issue, creates a feature branch and submits a pull request for review.
+
+Please read the [Contributing Guidelines](CONTRIBUTING.md) before starting a task.
 
 ## Stretch Goal
 
