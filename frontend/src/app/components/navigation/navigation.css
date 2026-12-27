@@ -32,7 +32,8 @@ a:focus-visible {
 }
 
 .brand {
-    font-size: 24px;
+    font-size: 32px;
+    letter-spacing: -0.04em;
     font-weight: 700;
 }
 
@@ -62,7 +63,7 @@ a:focus-visible {
     margin-left: auto;
 }
 
-.user-links:hover {
+.user-link:hover {
     text-decoration: underline;
     text-underline-offset: 4px;
 }
@@ -84,9 +85,9 @@ a:focus-visible {
     background: #f4f4f4;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 720px) {
     .nav {
-        gap: 12px 24px;
+        gap: 12px;
         padding: 16px 20px;
     }
 
@@ -97,7 +98,7 @@ a:focus-visible {
     }
 
     .brand {
-        font-size: 20px;
+        font-size: 24px;
     }
 
     .user-links {
@@ -106,5 +107,6 @@ a:focus-visible {
 
     .cart-link {
         min-width: 0;
+        padding: 0 10px;
     }
 }
