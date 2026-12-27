@@ -13,4 +13,5 @@ export const routes: Routes = [
     { path: 'cart', component: Cart},
     { path: 'login', component: Login},
     { path: 'account', component: Account},
+    { path: '**', redirectTo: '' },
 ];

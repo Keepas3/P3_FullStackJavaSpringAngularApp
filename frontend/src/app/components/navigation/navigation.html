@@ -1,0 +1,27 @@
+<header class="nav-bar"> 
+    <nav class="nav" aria-label="Main navigation"> 
+        <a class="brand" routerLink="/">Restaurant</a>
+
+        <div class="page-links">
+            <a
+                routerLink="/"
+                routerLinkActive="active"
+                ariaCurrentWhenActive="page"
+                [routerLinkActiveOptions]="{ exact: true }"
+            >Home</a>
+            <a routerLink="/menu" routerLinkActive="active" ariaCurrentWhenActive="page">Menu</a>
+        </div>
+
+        <div class="user-links"> 
+            @if (isLoggedIn()) {
+                <a class="user-link" routerLink="/account" ariaCurrentWhenActive="page" routerLinkActive>Account</a>
+            }
+            @else {
+                <a class="user-link" routerLink="/login" ariaCurrentWhenActive="page" routerLinkActive>Sign in</a>
+            }
+            <a class="cart-link" routerLink="/cart" ariaCurrentWhenActive="page" routerLinkActive>
+                Cart&nbsp;&nbsp;({{ cartCount() }})
+            </a>
+        </div>
+    </nav>
+</header>
