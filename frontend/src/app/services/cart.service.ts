@@ -16,17 +16,39 @@ export class CartService {
   );
 
   addItem(item: MenuItem): void {
-    this.cartItems.update(items => {
-      const existing = items.find(line => line.item.itemId === item.itemId);
+    if (this.items().some(line => line.item.itemId === item.itemId)) {
+      this.increaseQuantity(item.itemId);
+      return;
+    }
 
-      if (!existing) {
-        return [...items, { item, quantity: 1 }];
-      }
+    this.cartItems.update(items => [...items, { item, quantity: 1 }]);
+  }
 
-      return items.map(line =>
-        line === existing ? { ...line, quantity: line.quantity + 1 } : line
-      );
-    });
+  increaseQuantity(itemId: number): void {
+    this.changeQuantity(itemId, 1);
+  }
+
+  decreaseQuantity(itemId: number): void {
+    this.changeQuantity(itemId, -1);
+  }
+
+  private changeQuantity(itemId: number, change: 1 | -1): void {
+    const line = this.items().find(entry => entry.item.itemId === itemId);
+    if (!line) return;
+
+    const quantity = line.quantity + change;
+    if (quantity <= 0) {
+      this.removeItem(itemId);
+      return;
+    }
+
+    this.cartItems.update(items =>
+      items.map(entry => entry === line ? { ...entry, quantity } : entry)
+    );
+  }
+
+  removeItem(itemId: number): void {
+    this.cartItems.update(items => items.filter(line => line.item.itemId !== itemId));
   }
 
   clear(): void {
