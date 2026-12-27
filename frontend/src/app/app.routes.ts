@@ -1,17 +1,17 @@
 import { Routes } from '@angular/router';
 import { Home } from './home';
-import { Component } from '@angular/core';
+import { Menu } from './pages/menu/menu';
+import { GuestCheckout } from './pages/guest-checkout/guest-checkout';
+import { Cart } from './pages/cart/cart';
+import { Login } from './pages/login-register/login-register';
+import { Account } from './pages/account/account';
 
-// This is just temp. 
-@Component({
-    template: '<p style="padding: 48px 72px">This page is coming soon.</p>',
-})
-class ComingSoon {}
 export const routes: Routes = [
-    { path: '', component: Home }, 
-    { path: 'menu', component: ComingSoon }, 
-    { path: 'cart', component: ComingSoon },
-    { path: 'login', component: ComingSoon },
-    { path: 'account', component: ComingSoon },
+    { path: '', component: Home },
+    { path: 'menu', component: Menu},
+    { path: 'guest-checkout', component: GuestCheckout},
+    { path: 'cart', component: Cart},
+    { path: 'login', component: Login},
+    { path: 'account', component: Account},
     { path: '**', redirectTo: '' },
 ];
