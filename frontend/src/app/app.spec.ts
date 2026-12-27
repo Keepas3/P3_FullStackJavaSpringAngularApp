@@ -14,6 +14,6 @@ describe('App', () => {
     fixture.detectChanges();
     await TestBed.inject(Router).navigateByUrl('/');
     await fixture.whenStable();
-    expect(fixture.nativeElement.querySelector('h1')?.textContent).toBe('Restaurant Ordering App');
+    expect(fixture.nativeElement.querySelector('h1')?.textContent).toBe('Order ahead for pickup');
   });
 });

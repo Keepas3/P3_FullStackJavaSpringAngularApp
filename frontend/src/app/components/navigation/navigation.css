@@ -13,10 +13,10 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 12px 39px;
-    max-width: 1200px;
+    max-width: 1800px;
     min-height: 80px;
     margin: 0 auto;
-    padding: 16px 72px;
+    padding: 16px clamp(24px, 4vw, 64px);
 }
 
 a {
