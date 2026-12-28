@@ -19,13 +19,27 @@ export class CartService {
   ) / 100
 );
 
-  addItem(item: MenuItem): void {
-    if (this.items().some(line => line.item.itemId === item.itemId)) {
-      this.increaseQuantity(item.itemId);
-      return;
-    }
+  private readonly confirmation = signal<CartItem | null>(null);
+  readonly lastAdded = this.confirmation.asReadonly();
+  private confirmationTimer?: ReturnType<typeof setTimeout>;
 
-    this.cartItems.update(items => [...items, { item, quantity: 1 }]);
+  addItem(item: MenuItem): void {
+    const existing = this.items().find(line => line.item.itemId === item.itemId);
+    const added = { item, quantity: (existing?.quantity ?? 0) + 1 };
+
+    this.cartItems.update(items => existing
+      ? items.map(line => line === existing ? added : line)
+      : [...items, added]
+    );
+
+    clearTimeout(this.confirmationTimer);
+    this.confirmation.set(added);
+    this.confirmationTimer = setTimeout(() => this.confirmation.set(null), 2800);
+  }
+
+  dismissConfirmation(): void {
+    clearTimeout(this.confirmationTimer);
+    this.confirmation.set(null);
   }
 
   increaseQuantity(itemId: number): void {
