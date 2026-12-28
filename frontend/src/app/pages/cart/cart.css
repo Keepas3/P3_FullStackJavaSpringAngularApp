@@ -86,6 +86,13 @@ article button:last-of-type {
 
 .summary a:hover { background: #404040; }
 
+.summary a.guest {
+  padding: 4px;
+  background: transparent;
+  color: #202020;
+  text-decoration: underline;
+}
+
 .empty {
   display: flex;
   flex-direction: column;

@@ -1,1 +1,53 @@
-<h1>Guest Checkout</h1>
+<main>
+  <h1>Guest checkout</h1>
+  @if (cart.itemCount() === 0) {
+    <p>Your cart is empty. Add an item before checking out.</p>
+    <a routerLink="/">Browse featured items</a>
+  } @else {
+    <p>No account needed.</p>
+    <form novalidate (submit)="previewOrder($event)">
+      <section>
+        <h2>Where should we send your receipt?</h2>
+        <label for="email">Email address</label>
+        <input id="email" type="email" autocomplete="email" required maxlength="254"
+               placeholder="alex@example.com" [formControl]="email"
+               (input)="previewReady.set(false)"
+               [attr.aria-invalid]="email.touched && email.invalid"
+               aria-describedby="email-help">
+        <p id="email-help" aria-live="polite">
+          @if (email.touched && email.invalid) {
+            <span class="error">{{ email.hasError('required') ? 'Enter your email address.' : 'Enter a valid email address, like alex@example.com.' }}</span>
+          } @else {
+            Your receipt will include your order number and tracking link.
+          }
+        </p>
+        <h2 class="pickup">Pickup details</h2>
+        <p>Pick up at the counter in about 20 minutes.</p>
+        <a routerLink="/cart">Return to cart</a>
+      </section>
+
+      <aside>
+        <h2>Order summary</h2>
+        @for (line of cart.items(); track line.item.itemId) {
+          <div class="row">
+            <span>{{ line.quantity }} &times; {{ line.item.name }}</span>
+            <span>{{ line.quantity * line.item.price | currency }}</span>
+          </div>
+        }
+        <div class="row total">
+          <strong>Total</strong>
+          <strong>{{ cart.total() | currency }}</strong>
+        </div>
+        <p>Pay at pickup.</p>
+        <button type="submit">Place order (preview)</button>
+        <p role="status">
+          @if (previewReady()) {
+            Your order is ready for checkout. This preview didn’t place an order or send an email.
+          } @else {
+            Preview only. Ordering is not available yet.
+          }
+        </p>
+      </aside>
+    </form>
+  }
+</main>
