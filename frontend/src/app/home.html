@@ -10,19 +10,15 @@
   </section>
 
   <div class="heading">
-    <h2>Featured items</h2>
+    <div>
+      <h2>Featured Favorites</h2>
+      <p>A few of our favorites. Explore the full menu for more options.</p>
+    </div>
     <a routerLink="/menu">View full menu</a>
   </div>
 
-  <div class="filters" role="group" aria-label="Filter featured items">
-    @for (category of categories; track category) {
-      <button [attr.aria-pressed]="category === selectedCategory()"
-              (click)="selectedCategory.set(category)">{{ category }}</button>
-    }
-  </div>
-
   <div class="items">
-    @for (item of visibleItems(); track item.itemId) {
+    @for (item of featured; track item.itemId) {
       <app-menu-item-card [item]="item" />
     }
   </div>

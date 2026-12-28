@@ -1,4 +1,4 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MenuItem } from './models/menu-item.model';
 import { MenuItemCard } from './components/menu-item-card/menu-item-card';
@@ -10,11 +10,8 @@ import { MenuItemCard } from './components/menu-item-card/menu-item-card';
   styleUrl: './home.css',
 })
 export class Home {
-  protected readonly categories = ['All items', 'Burgers', 'Sides', 'Drinks'];
-  protected readonly selectedCategory = signal('All items');
-
   // These three samples match the initial Flyway menu until the menu API is available.
-  private readonly featured: MenuItem[] = [
+  protected readonly featured: MenuItem[] = [
     {
       itemId: 1, name: 'Double Cheeseburger', price: 9.99, category: 'Burgers',
       description: 'Two beef patties with melted cheese and pickles.',
@@ -31,11 +28,4 @@ export class Home {
       imageUrl: 'home/shake.jpg',
     },
   ];
-
-  protected readonly visibleItems = computed(() => {
-    const category = this.selectedCategory();
-    return category === 'All items'
-      ? this.featured
-      : this.featured.filter(item => item.category === category);
-  });
 }
