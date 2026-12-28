@@ -1,0 +1,61 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+article {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #202020;
+  overflow-wrap: anywhere;
+}
+
+img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2.5 / 1;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+h3 {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: -0.035em;
+}
+
+strong {
+  font-size: 18px;
+  white-space: nowrap;
+}
+
+p {
+  margin: 0;
+  font-size: 14px;
+  color: #606060;
+}
+
+button {
+  margin-top: auto;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: white;
+  color: inherit;
+  font: 600 15px system-ui, sans-serif;
+  padding: 9px 12px;
+  cursor: pointer;
+}
+
+button:hover { background: #f4f4f4; }
+
+@media (max-width: 950px) {
+  img { aspect-ratio: 2 / 1; }
+}

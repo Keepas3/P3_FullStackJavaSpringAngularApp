@@ -1,17 +1,15 @@
-import { CurrencyPipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MenuItem } from './models/menu-item.model';
-import { CartService } from './services/cart.service';
+import { MenuItemCard } from './components/menu-item-card/menu-item-card';
 
 @Component({
   selector: 'app-home',
-  imports: [CurrencyPipe, RouterLink],
+  imports: [MenuItemCard, RouterLink],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
 export class Home {
-  protected readonly cart = inject(CartService);
   protected readonly categories = ['All items', 'Burgers', 'Sides', 'Drinks'];
   protected readonly selectedCategory = signal('All items');
 

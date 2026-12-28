@@ -23,17 +23,7 @@
 
   <div class="items">
     @for (item of visibleItems(); track item.itemId) {
-      <article>
-        <img [src]="item.imageUrl" alt="">
-        <div class="heading">
-          <h3>{{ item.name }}</h3>
-          <strong>{{ item.price | currency }}</strong>
-        </div>
-        <p>{{ item.description }}</p>
-        <button (click)="cart.addItem(item)" [attr.aria-label]="'Add ' + item.name + ' to cart'">
-          +&nbsp; Add to cart
-        </button>
-      </article>
+      <app-menu-item-card [item]="item" />
     }
   </div>
 </main>
