@@ -14,6 +14,10 @@ export class CartService {
   readonly itemCount = computed(() =>
     this.items().reduce((count, line) => count + line.quantity, 0)
   );
+  readonly total = computed(() =>
+  this.items().reduce( (cents, line) => cents + Math.round(line.item.price * 100) * line.quantity, 0
+  ) / 100
+);
 
   addItem(item: MenuItem): void {
     if (this.items().some(line => line.item.itemId === item.itemId)) {
