@@ -1,10 +1,20 @@
 package com.restaurant.service;
 
+import java.time.Duration;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.NoSuchElementException;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
+import com.restaurant.dto.GuestOrderRequest;
 import com.restaurant.dto.OrderResponse;
+import com.restaurant.model.MenuItem;
+import com.restaurant.model.Order;
+import com.restaurant.model.OrderItem;
+import com.restaurant.repository.MenuItemRepository;
+import com.restaurant.repository.OrderItemRepository;
 import com.restaurant.repository.OrderRepository;
 
 import org.springframework.transaction.annotation.Transactional;
@@ -12,13 +22,60 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class GuestOrderService {
 
+     private static final Duration PREPARATION_TIME = Duration.ofMinutes(20);
      private final OrderRepository orderRepository;
      private  final TrackingTokens trackingTokens;
+     private final MenuItemRepository menuItemRepository;
+     private final OrderItemRepository orderItemRepository; 
+     private  final OrderService orderService; 
+     private ApplicationEventPublisher events; 
 
-     public GuestOrderService(OrderRepository orderRepository, TrackingTokens trackingTokens) {
-        this.orderRepository = orderRepository; 
-        this.trackingTokens = trackingTokens; 
-     }
+    public GuestOrderService(OrderRepository orderRepository,
+                             OrderItemRepository orderItemRepository,
+                             MenuItemRepository menuItemRepository,
+                             OrderService orderService,
+                             TrackingTokens trackingTokens,
+                             ApplicationEventPublisher events) {
+        this.orderRepository = orderRepository;
+        this.orderItemRepository = orderItemRepository;
+        this.menuItemRepository = menuItemRepository;
+        this.orderService = orderService;
+        this.trackingTokens = trackingTokens;
+        this.events = events;
+    }
+
+
+    // This is a single transaction the order and all of it's items save toghter or not at all
+    @Transactional
+    public OrderResponse placeOrder(GuestOrderRequest request) {
+      // the same item listed 2 times becomes one line
+      Map<Long, Integer> quantities  = new LinkedHashMap<>(); 
+      for (GuestOrderRequest.Item item : request.items()) {
+         quantities.merge(item.itemId(), item.quantity(), Integer::sum);
+      }
+
+      String token = trackingTokens.newToken();
+
+      Order order = new Order(); 
+      order.setGuestEmail(request.email());
+      order.setTrackingTokenHash(trackingTokens.hash(token));
+      order.setTotalPrice(orderService.calculateTotal(quantities));
+      order.setEstimatedPickupTime(order.getOrderDate().plus(PREPARATION_TIME));
+      orderRepository.save(order); 
+
+
+      for (MenuItem menuItem : menuItemRepository.findAllById(quantities.keySet())) {
+         OrderItem line = new OrderItem(); 
+         line.setOrder(order);
+         line.setMenuItem(menuItem);
+         line.setQuantity(quantities.get(menuItem.getItemId()));
+         line.setUnitPrice(menuItem.getPrice());
+         order.getItems().add(orderItemRepository.save(line));
+      }
+
+      events.publishEvent(new GuestOrderPlaced(order.getGuestEmail(), order.getOrderId(), order.getTotalPrice(), order.getEstimatedPickupTime(), token));
+      return OrderResponse.from(order);
+    }
 
      @Transactional(readOnly = true)
      public OrderResponse track(String token) {

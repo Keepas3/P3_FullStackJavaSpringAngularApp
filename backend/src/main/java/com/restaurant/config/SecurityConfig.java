@@ -19,6 +19,7 @@ public class SecurityConfig {
         return http
                     .authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.GET, "/api/menu", "/api/orders/track/*").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/orders/guest").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/register").permitAll()
                         .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated())
