@@ -9,7 +9,13 @@
 <app-footer />
 
 <div class="cart-notice" role="status" aria-atomic="true">
-  @if (cart.lastAdded(); as line) {
+  @let line = cart.lastAdded();
+  @if (line === 'combo') {
+    <div class="confirmation">
+      <img src="home/combo.jpg" alt="">
+      <strong>Combo added to cart</strong>
+    </div>
+  } @else if (line) {
     <div class="confirmation">
       @if (line.item.imageUrl) {
         <img [src]="line.item.imageUrl" alt="">
