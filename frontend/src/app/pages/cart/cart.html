@@ -27,7 +27,10 @@
             <button (click)="cart.removeItem(line.item.itemId)">Remove</button>
           </article>
         }
-        <a routerLink="/menu">Add more items</a>
+        <div class="cart-actions">
+          <a routerLink="/menu">Add more items</a>
+          <button type="button" (click)="cart.clearWithUndo()">Clear cart</button>
+        </div>
       </section>
 
       <aside class="summary order-summary">

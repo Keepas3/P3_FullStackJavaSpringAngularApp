@@ -44,6 +44,52 @@ describe('CartService', () => {
     expect(new CartService().items()).toEqual([]);
   });
 
+  it('undoes only the latest removal and keeps the original quantity and order', () => {
+    const cart = new CartService();
+    cart.addItem(burger);
+    cart.increaseQuantity(1);
+    cart.addItem({ ...burger, itemId: 2, name: 'Fries' });
+    cart.decreaseQuantity(2);
+    expect(cart.undoMessage()).toBe('Fries removed');
+    cart.removeItem(1);
+    expect(cart.undoMessage()).toBe('Burger removed');
+    cart.undoRemoval();
+    cart.undoRemoval();
+    expect(cart.items()).toEqual([{ item: burger, quantity: 2 }]);
+    expect(new CartService().total()).toBe(19.98);
+    expect(cart.undoMessage()).toBeUndefined();
+  });
+
+  it('cannot undo over a later edit or a permanent clear', () => {
+    const cart = new CartService();
+    cart.addItem(burger);
+    cart.clearWithUndo();
+    cart.addItem({ ...burger, itemId: 2, name: 'Fries' });
+    cart.undoRemoval();
+    expect(cart.items()[0].item.name).toBe('Fries');
+    cart.clearWithUndo();
+    cart.clear();
+    cart.undoRemoval();
+    expect(cart.items()).toEqual([]);
+  });
+
+  it('expires the undo option after eight seconds', () => {
+    vi.useFakeTimers();
+    try {
+      const cart = new CartService();
+      cart.addItem(burger);
+      cart.clearWithUndo();
+      vi.advanceTimersByTime(7999);
+      expect(cart.undoMessage()).toBe('Cart cleared');
+      vi.advanceTimersByTime(1);
+      expect(cart.undoMessage()).toBeUndefined();
+      cart.undoRemoval();
+      expect(cart.itemCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('ignores broken storage and invalid cart entries', () => {
     localStorage.setItem(CART_STORAGE_KEY, 'bad JSON');
     expect(new CartService().items()).toEqual([]);
