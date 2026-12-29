@@ -13,7 +13,7 @@ article {
 img {
   display: block;
   width: 100%;
-  aspect-ratio: 2.5 / 1;
+  aspect-ratio: var(--menu-photo-ratio, 2.5 / 1);
   border-radius: var(--control-radius);
   object-fit: cover;
 }
@@ -62,7 +62,7 @@ article > button { padding-inline: 12px; }
 .quantity button:hover { background: var(--secondary-hover); }
 
 @media (max-width: 950px) {
-  img { aspect-ratio: 2 / 1; }
+  img { aspect-ratio: var(--menu-photo-ratio, 2 / 1); }
   article > button, .quantity button { min-height: 44px; }
 }
 

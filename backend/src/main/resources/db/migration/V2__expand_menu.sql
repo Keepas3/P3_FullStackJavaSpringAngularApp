@@ -1,0 +1,20 @@
+-- Keep the original eight items and their IDs for saved carts and order history.
+INSERT INTO menu_items (name, description, price, category, image_url) VALUES
+('Chicken Tenders', 'Crispy buttermilk chicken with honey mustard.', 10.49, 'Mains', '/menu/tenders.jpg'),
+('Grilled Salmon', 'Salmon with lemon, rice and steamed broccoli.', 15.99, 'Mains', '/menu/salmon.jpg'),
+('Tomato Basil Penne', 'Penne in creamy tomato sauce with basil and Parmesan.', 11.49, 'Mains', '/menu/penne.jpg'),
+('Chicken Avocado Sandwich', 'Grilled chicken, avocado, lettuce and tomato on ciabatta.', 10.99, 'Sandwiches', '/menu/chicken-avocado.jpg'),
+('Grilled Cheese', 'Melted cheddar on buttered sourdough.', 6.49, 'Sandwiches', '/menu/grilled-cheese.jpg'),
+('BBQ Pulled Pork', 'Slow-cooked pork, barbecue sauce and slaw on a toasted bun.', 9.49, 'Sandwiches', '/menu/pulled-pork.jpg'),
+('Caesar Salad', 'Romaine, shaved Parmesan, croutons and Caesar dressing.', 7.49, 'Salads', '/menu/caesar.jpg'),
+('Southwest Chicken Salad', 'Grilled chicken, black beans, avocado, corn and tortilla strips.', 11.99, 'Salads', '/menu/southwest.jpg'),
+('Greek Salad', 'Cucumber, tomatoes, olives, red onion and feta.', 8.49, 'Salads', '/menu/greek.jpg'),
+('Baked Mac & Cheese', 'Elbow macaroni baked with a golden cheddar crust.', 4.99, 'Sides', '/menu/mac-cheese.jpg'),
+('Sweet Potato Fries', 'Crispy sweet potato fries with sea salt.', 4.49, 'Sides', '/menu/sweet-fries.jpg'),
+('Coleslaw', 'Shredded cabbage and carrots in a tangy dressing.', 2.99, 'Sides', '/menu/coleslaw.jpg'),
+('Iced Tea', 'Freshly brewed black tea with ice and lemon.', 2.49, 'Drinks', '/menu/iced-tea.jpg'),
+('Iced Latte', 'Espresso and cold milk poured over ice.', 4.25, 'Drinks', '/menu/latte.jpg'),
+('Chocolate Shake', 'Chocolate ice cream, whipped cream and chocolate drizzle.', 4.99, 'Drinks', '/menu/chocolate-shake.jpg'),
+('Raspberry Cheesecake', 'New York cheesecake with raspberry sauce.', 5.99, 'Desserts', '/menu/cheesecake.jpg'),
+('Chocolate Chip Cookies', 'Two soft cookies loaded with chocolate chips.', 3.25, 'Desserts', '/menu/cookies.jpg'),
+('Apple Pie', 'Warm cinnamon apple pie with vanilla ice cream.', 5.49, 'Desserts', '/menu/apple-pie.jpg');

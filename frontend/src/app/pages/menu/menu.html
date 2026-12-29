@@ -5,13 +5,26 @@
     <p>Loading the menu...</p>
   } @else if (failed()) {
     <p role="alert">Sorry, the menu could not be loaded. Please try again.</p>
+  } @else if (!items().length) {
+    <p>No menu items yet.</p>
   } @else {
-    <div class="items">
-      @for (item of items(); track item.itemId) {
-        <app-menu-item-card [item]="item" />
-      } @empty {
-        <p>No menu items yet.</p>
+    <div class="filters" role="group" aria-label="Filter menu by category">
+      <button type="button" class="btn-secondary" [attr.aria-pressed]="selected() === null"
+              (click)="selected.set(null)">All items</button>
+      @for (category of categories(); track category) {
+        <button type="button" class="btn-secondary" [attr.aria-pressed]="selected() === category"
+                (click)="selected.set(category)">{{ category }}</button>
       }
     </div>
+    @for (section of sections(); track section.category) {
+      <section>
+        <h2>{{ section.category }}</h2>
+        <div class="items">
+          @for (item of section.items; track item.itemId) {
+            <app-menu-item-card [item]="item" />
+          }
+        </div>
+      </section>
+    }
   }
 </main>
