@@ -10,6 +10,8 @@ export interface CartItem {
 
 @Injectable({ providedIn: 'root' })
 export class CartService {
+  private readonly storageWarning = signal<string | null>(null);
+  readonly storageError = this.storageWarning.asReadonly();
   private readonly cartItems = signal<readonly CartItem[]>(this.loadItems());
   readonly items = this.cartItems.asReadonly();
 
@@ -31,9 +33,9 @@ export class CartService {
   private loadItems(): CartItem[] {
     try {
       const saved = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) ?? '[]');
-      if (!Array.isArray(saved)) return [];
+      if (!Array.isArray(saved)) throw new Error('Invalid saved cart');
 
-      return saved.filter(line =>
+      const validItems = saved.filter(line =>
         Number.isSafeInteger(line?.quantity) && line.quantity > 0 &&
         Number.isSafeInteger(line.item?.itemId) &&
         typeof line.item.name === 'string' &&
@@ -42,8 +44,12 @@ export class CartService {
         (line.item.description === null || typeof line.item.description === 'string') &&
         (line.item.imageUrl === null || typeof line.item.imageUrl === 'string')
       );
+      if (validItems.length !== saved.length) {
+        this.storageWarning.set('Some saved items could not be restored. Please check your cart.');
+      }
+      return validItems;
     } catch {
-      // Storage may be blocked or contain invalid JSON.
+      this.storageWarning.set('We couldn’t load your saved cart. You can still add items.');
       return [];
     }
   }
@@ -62,9 +68,16 @@ export class CartService {
       } else {
         localStorage.removeItem(CART_STORAGE_KEY);
       }
+      this.dismissStorageError();
     } catch {
-      // The cart still works in memory when storage is unavailable.
+      this.storageWarning.set(items.length
+        ? 'We couldn’t save your cart. You may lose changes if you refresh.'
+        : 'We couldn’t update your saved cart. Removed items may return if you refresh.');
     }
+  }
+
+  dismissStorageError(): void {
+    this.storageWarning.set(null);
   }
 
   addItem(item: MenuItem): void {

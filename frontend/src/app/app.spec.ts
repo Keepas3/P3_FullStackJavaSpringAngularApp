@@ -7,6 +7,25 @@ import { CART_STORAGE_KEY, CartService } from './services/cart.service';
 describe('App', () => {
   beforeEach(() => localStorage.removeItem(CART_STORAGE_KEY));
 
+  it('lets customers dismiss a saved cart warning without losing restored items', async () => {
+    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify([null, {
+      item: { itemId: 4, name: 'Fries', price: 3.5, category: 'Sides',
+        description: null, imageUrl: null },
+      quantity: 2,
+    }]));
+    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    await TestBed.inject(Router).navigateByUrl('/cart');
+    await fixture.whenStable();
+    const page: HTMLElement = fixture.nativeElement;
+    expect(page.querySelector('[role="alert"]')?.textContent).toContain('Some saved items');
+    page.querySelector<HTMLButtonElement>('.storage-warning button')!.click();
+    await fixture.whenStable();
+    expect(page.querySelector('[role="alert"]')).toBeNull();
+    expect(page.querySelector('.summary')?.textContent).toContain('$7.00');
+  });
+
   it('shows the home page through the router', async () => {
     TestBed.configureTestingModule({
       imports: [App],

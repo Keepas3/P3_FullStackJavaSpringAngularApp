@@ -1,4 +1,10 @@
 <app-navigation [cartCount]="cart.itemCount()" />
+@if (cart.storageError(); as warning) {
+  <div class="confirmation storage-warning">
+    <div role="alert">{{ warning }}</div>
+    <button type="button" (click)="cart.dismissStorageError()">Dismiss</button>
+  </div>
+}
 <router-outlet (activate)="cart.dismissConfirmation()" />
 
 <div class="cart-notice" role="status" aria-atomic="true">
