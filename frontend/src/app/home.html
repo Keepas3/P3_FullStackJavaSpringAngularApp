@@ -23,42 +23,17 @@
     }
   </div>
 
-  <!-- Sample restaurant details for the project. -->
-  <section class="visit" aria-labelledby="visit-title">
-    <h2 id="visit-title">Visit us</h2>
-    <p>Pickup is usually ready in about 20 minutes.</p>
-    <div class="details">
+  @if (combo.length === 3) {
+    <section class="combo" aria-labelledby="combo-title">
+      <img src="home/combo.jpg" alt="" loading="lazy">
       <div>
-        <h3>
-          <svg aria-hidden="true" viewBox="0 0 24 24">
-            <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/>
-            <circle cx="12" cy="10" r="3"/>
-          </svg>
-          Pickup location
-        </h3>
-        <address>123 Market Street<br>Austin, TX 78701</address>
+        <p class="label">Featured combo</p>
+        <h2 id="combo-title">Double Cheeseburger Combo</h2>
+        <p>A double cheeseburger, french fries and a strawberry shake.</p>
+        <button type="button" class="btn-primary" (click)="cart.addCombo(combo)">
+          Add combo to cart · {{ comboPrice | currency }}
+        </button>
       </div>
-      <div>
-        <h3>
-          <svg aria-hidden="true" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
-          </svg>
-          Opening hours
-        </h3>
-        <p>Mon–Fri · 11 AM – 10 PM<br>Sat–Sun · 11 AM – 11 PM</p>
-      </div>
-      <div>
-        <h3>
-          <svg aria-hidden="true" viewBox="0 0 24 24">
-            <path d="M7 3H4a1 1 0 0 0-1 1c0 9 8 17 17 17a1 1 0 0 0 1-1v-3l-5-3-2 2a16 16 0 0 1-6-6l2-2Z"/>
-          </svg>
-          Contact
-        </h3>
-        <address>
-          <a href="tel:+15125550142">(512) 555-0142</a><br>
-          <a href="mailto:hello@example.com">hello&#64;example.com</a>
-        </address>
-      </div>
-    </div>
-  </section>
+    </section>
+  }
 </main>

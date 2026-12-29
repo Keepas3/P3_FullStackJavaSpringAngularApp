@@ -39,21 +39,43 @@ describe('App', () => {
     expect(fixture.nativeElement.querySelector('h1')?.textContent).toBe('Order ahead for pickup');
   });
 
-  it('keeps the footer across routes and shows pickup details only on Home', async () => {
+  it('keeps one footer with restaurant details across routes', async () => {
     TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
     const fixture = TestBed.createComponent(App);
     const page: HTMLElement = fixture.nativeElement;
     fixture.detectChanges();
     await TestBed.inject(Router).navigateByUrl('/');
     await fixture.whenStable();
-    expect(page.querySelector('.visit')?.textContent).toContain('Opening hours');
-    expect(page.querySelector('.visit a[href^="tel:"]')).not.toBeNull();
+    expect(page.querySelector('footer .details')?.textContent).toContain('Opening hours');
+    expect(page.querySelector('footer .details a[href^="tel:"]')).not.toBeNull();
     const footer = page.querySelector('footer')!;
-    footer.querySelector<HTMLAnchorElement>('a[href="/cart"]')!.click();
+    expect(footer.querySelector('nav, button')).toBeNull();
+    page.querySelector<HTMLAnchorElement>('nav a[href="/cart"]')!.click();
     await fixture.whenStable();
     expect(page.querySelector('h1')?.textContent).toBe('Your cart');
-    expect(page.querySelector('.visit')).toBeNull();
+    expect(page.querySelector('footer')?.textContent).toContain('Visit us');
+    expect(page.querySelectorAll('.details')).toHaveLength(1);
     expect(page.querySelector('footer')).toBe(footer);
+  });
+
+  it('adds the combo at menu prices and keeps existing quantities after refresh', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    const fixture = TestBed.createComponent(App);
+    const page: HTMLElement = fixture.nativeElement;
+    fixture.detectChanges();
+    await TestBed.inject(Router).navigateByUrl('/');
+    await fixture.whenStable();
+    page.querySelector<HTMLButtonElement>('[aria-label="Add French Fries to cart"]')!.click();
+    const button = page.querySelector<HTMLButtonElement>('.combo button')!;
+    expect(button.textContent).toContain('$18.48');
+    button.click();
+    await fixture.whenStable();
+    expect(page.querySelector('.cart-link')?.textContent).toContain('(4)');
+    expect(page.querySelector('.cart-notice')?.textContent).toContain('Combo added to cart');
+    const restored = new CartService();
+    expect(restored.items()).toHaveLength(3);
+    expect(restored.items().find(line => line.item.itemId === 4)?.quantity).toBe(2);
+    expect(restored.total()).toBe(21.98);
   });
 
   it('carries featured items and cart edits through guest checkout without signing in', async () => {

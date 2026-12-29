@@ -24,7 +24,7 @@ export class CartService {
     ) / 100
   );
 
-  private readonly confirmation = signal<CartItem | null>(null);
+  private readonly confirmation = signal<CartItem | 'combo' | null>(null);
   readonly lastAdded = this.confirmation.asReadonly();
   private readonly removal = signal<{ message: string; previous: readonly CartItem[] } | null>(null);
   readonly undoMessage = computed(() => this.removal()?.message);
@@ -81,14 +81,28 @@ export class CartService {
   }
 
   addItem(item: MenuItem): void {
-    const existing = this.items().find(line => line.item.itemId === item.itemId);
-    const added = { item, quantity: (existing?.quantity ?? 0) + 1 };
+    const items = [...this.items()];
+    const added = this.addServing(items, item);
+    this.setItems(items);
+    this.showConfirmation(added);
+  }
 
-    this.setItems(existing
-      ? this.items().map(line => line === existing ? added : line)
-      : [...this.items(), added]
-    );
+  addCombo(combo: readonly MenuItem[]): void {
+    const items = [...this.items()];
+    for (const item of combo) this.addServing(items, item);
+    this.setItems(items);
+    this.showConfirmation('combo');
+  }
 
+  private addServing(items: CartItem[], item: MenuItem): CartItem {
+    const index = items.findIndex(line => line.item.itemId === item.itemId);
+    const added = { item, quantity: (items[index]?.quantity ?? 0) + 1 };
+    if (index === -1) items.push(added);
+    else items[index] = added;
+    return added;
+  }
+
+  private showConfirmation(added: CartItem | 'combo'): void {
     this.confirmation.set(added);
     this.confirmationTimer = setTimeout(() => this.confirmation.set(null), 2800);
   }
