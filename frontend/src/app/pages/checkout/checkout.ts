@@ -1,18 +1,20 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { User } from '../../models/user.model';
 import { CartService } from '../../services/cart.service';
 
 @Component({
-  selector: 'app-guest-checkout',
+  selector: 'app-checkout',
   imports: [CurrencyPipe, ReactiveFormsModule, RouterLink],
-  templateUrl: './guest-checkout.html',
-  styleUrl: './guest-checkout.css',
+  templateUrl: './checkout.html',
+  styleUrl: './checkout.css',
 })
-export class GuestCheckout {
+export class Checkout {
   private readonly router = inject(Router);
   protected readonly cart = inject(CartService);
+  protected readonly customer: User | undefined = inject(ActivatedRoute).snapshot.data['customer'];
   protected readonly email = new FormControl('', {
     nonNullable: true,
     validators: [Validators.required, Validators.email],
@@ -20,10 +22,13 @@ export class GuestCheckout {
 
   protected previewOrder(event: Event): void {
     event.preventDefault();
-    this.email.markAsTouched();
-    if (this.email.invalid || !this.cart.itemCount()) return;
+    if (!this.cart.itemCount()) return;
+    if (!this.customer) {
+      this.email.markAsTouched();
+      if (this.email.invalid) return;
+    }
 
     // Navigation info keeps the email out of the URL and browser history.
-    this.router.navigate(['/order-confirmation'], { info: this.email.value });
+    this.router.navigate(['/order-confirmation'], { info: this.customer?.email ?? this.email.value });
   }
 }
