@@ -1,1 +1,54 @@
-<h1>Cart Page</h1>
+<main>
+  <h1>Your cart</h1>
+
+  @if (cart.itemCount() === 0) {
+    <div class = "empty">
+        <h2> Your cart is empty</h2>
+        <p> Add any item and it will show up here.</p>
+        <a class="btn-primary" routerLink="/menu"> Browse the menu</a>
+    </div>
+  } @else {
+    <p>{{ cart.itemCount() }} {{ cart.itemCount() === 1 ? 'item' : 'items' }} for pickup</p>
+
+    <div class="cart">
+      <section class="lines">
+        @for (line of cart.items(); track line.item.itemId) {
+          <article>
+            <img [src]="line.item.imageUrl" alt="" width="96">
+            <h2>{{ line.item.name }}</h2>
+
+            <button class="btn-secondary" (click)="cart.decreaseQuantity(line.item.itemId)"
+                    [attr.aria-label]="'Decrease quantity of ' + line.item.name">−</button>
+            <span>{{ line.quantity }}</span>
+            <button class="btn-secondary" (click)="cart.increaseQuantity(line.item.itemId)"
+                    [attr.aria-label]="'Increase quantity of ' + line.item.name">+</button>
+
+            <strong>{{ line.item.price * line.quantity | currency }}</strong>
+            <button (click)="cart.removeItem(line.item.itemId)">Remove</button>
+          </article>
+        }
+        <div class="cart-actions">
+          <a routerLink="/menu">Add more items</a>
+          <button type="button" (click)="cart.clearWithUndo()">Clear cart</button>
+        </div>
+      </section>
+
+      <aside class="summary order-summary">
+        <h2>Order summary</h2>
+        @for (line of cart.items(); track line.item.itemId) {
+          <p>
+            <span>{{ line.quantity }} × {{ line.item.name }}</span>
+            <span>{{ line.item.price * line.quantity | currency }}</span>
+          </p>
+        }
+        <p>
+          <strong>Total</strong>
+          <strong>{{ cart.total() | currency }}</strong>
+        </p>
+        <p>Pickup in about 20 minutes. Pay at pickup.</p>
+        <a class="btn-primary" routerLink="/checkout">Account checkout (preview)</a>
+        <a class="guest" routerLink="/guest-checkout">Continue as guest</a>
+      </aside>
+    </div>
+  }
+</main>

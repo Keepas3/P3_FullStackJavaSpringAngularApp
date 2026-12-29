@@ -1,0 +1,26 @@
+<article>
+  @if (item().imageUrl) {
+    <img [src]="item().imageUrl" alt="">
+  }
+  <div class="heading">
+    <h3>{{ item().name }}</h3>
+    <strong>{{ item().price | currency }}</strong>
+  </div>
+  @if (item().description) {
+    <p>{{ item().description }}</p>
+  }
+  @if (showQuantityControls() && quantity() > 0) {
+    <div class="quantity">
+      <button type="button" (click)="cart.decreaseQuantity(item().itemId)"
+              [attr.aria-label]="'Decrease quantity of ' + item().name">−</button>
+      <strong aria-live="polite">{{ quantity() }}</strong>
+      <button type="button" (click)="cart.addItem(item())"
+              [attr.aria-label]="'Increase quantity of ' + item().name">+</button>
+    </div>
+  } @else {
+    <button class="btn-secondary" type="button" (click)="cart.addItem(item())"
+            [attr.aria-label]="'Add ' + item().name + ' to cart'">
+      +&nbsp; Add to cart
+    </button>
+  }
+</article>

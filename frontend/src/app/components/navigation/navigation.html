@@ -19,9 +19,7 @@
             @else {
                 <a class="user-link" routerLink="/login" ariaCurrentWhenActive="page" routerLinkActive>Sign in</a>
             }
-            <a class="cart-link" routerLink="/cart" ariaCurrentWhenActive="page" routerLinkActive>
-                Cart&nbsp;&nbsp;({{ cartCount() }})
-            </a>
+            <app-mini-cart />
         </div>
     </nav>
 </header>

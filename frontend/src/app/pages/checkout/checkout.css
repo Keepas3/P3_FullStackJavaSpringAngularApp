@@ -1,0 +1,32 @@
+form { margin-top: 24px; }
+
+label, a {
+  display: block;
+  margin-top: 22px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+input, button {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 13px;
+  font: inherit;
+}
+
+input { border-radius: var(--control-radius); margin: 6px 0 14px; border: 1px solid #bbb; }
+input[aria-invalid="true"] { border-color: var(--error); }
+.error { color: var(--error); }
+#email-help, aside p { font-size: 15px; }
+
+.pickup {
+  margin: 24px 0 16px;
+  padding-top: 22px;
+  border-top: 1px solid var(--divider);
+  font-size: 21px;
+}
+
+.pickup + p { color: inherit; }
+
+button { font-weight: 600; }
+[role="status"] { text-align: center; font-size: 13px; }

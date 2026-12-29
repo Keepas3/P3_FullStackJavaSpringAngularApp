@@ -1,22 +1,20 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { CartService } from './services/cart.service';
 import { RouterLink } from '@angular/router';
 import { MenuItem } from './models/menu-item.model';
-import { CartService } from './services/cart.service';
+import { MenuItemCard } from './components/menu-item-card/menu-item-card';
 
 @Component({
   selector: 'app-home',
-  imports: [CurrencyPipe, RouterLink],
+  imports: [CurrencyPipe, MenuItemCard, RouterLink],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
 export class Home {
   protected readonly cart = inject(CartService);
-  protected readonly categories = ['All items', 'Burgers', 'Sides', 'Drinks'];
-  protected readonly selectedCategory = signal('All items');
-
   // These three samples match the initial Flyway menu until the menu API is available.
-  private readonly featured: MenuItem[] = [
+  protected readonly featured: MenuItem[] = [
     {
       itemId: 1, name: 'Double Cheeseburger', price: 9.99, category: 'Burgers',
       description: 'Two beef patties with melted cheese and pickles.',
@@ -34,10 +32,8 @@ export class Home {
     },
   ];
 
-  protected readonly visibleItems = computed(() => {
-    const category = this.selectedCategory();
-    return category === 'All items'
-      ? this.featured
-      : this.featured.filter(item => item.category === category);
-  });
+  protected readonly combo = this.featured.filter(item => [1, 4, 6].includes(item.itemId));
+  protected readonly comboPrice = this.combo.reduce(
+    (cents, item) => cents + Math.round(item.price * 100), 0
+  ) / 100;
 }

@@ -4,36 +4,36 @@
       <p class="label">Pickup only</p>
       <h1>Order ahead for pickup</h1>
       <p>Choose your meal and pay when you pick it up.</p>
-      <a class="order" routerLink="/menu">Order now</a>
+      <a class="order btn-primary" routerLink="/menu">Order now</a>
     </div>
     <img src="home/pickup.jpg" alt="Crispy chicken burger and fries">
   </section>
 
   <div class="heading">
-    <h2>Featured items</h2>
+    <div>
+      <h2>Featured Favorites</h2>
+      <p>A few of our favorites. Explore the full menu for more options.</p>
+    </div>
     <a routerLink="/menu">View full menu</a>
   </div>
 
-  <div class="filters" role="group" aria-label="Filter featured items">
-    @for (category of categories; track category) {
-      <button [attr.aria-pressed]="category === selectedCategory()"
-              (click)="selectedCategory.set(category)">{{ category }}</button>
+  <div class="items">
+    @for (item of featured; track item.itemId) {
+      <app-menu-item-card [item]="item" [showQuantityControls]="true" />
     }
   </div>
 
-  <div class="items">
-    @for (item of visibleItems(); track item.itemId) {
-      <article>
-        <img [src]="item.imageUrl" alt="">
-        <div class="heading">
-          <h3>{{ item.name }}</h3>
-          <strong>{{ item.price | currency }}</strong>
-        </div>
-        <p>{{ item.description }}</p>
-        <button (click)="cart.addItem(item)" [attr.aria-label]="'Add ' + item.name + ' to cart'">
-          +&nbsp; Add to cart
+  @if (combo.length === 3) {
+    <section class="combo" aria-labelledby="combo-title">
+      <img src="home/combo.jpg" alt="" loading="lazy">
+      <div>
+        <p class="label">Featured combo</p>
+        <h2 id="combo-title">Double Cheeseburger Combo</h2>
+        <p>A double cheeseburger, french fries and a strawberry shake.</p>
+        <button type="button" class="btn-primary" (click)="cart.addCombo(combo)">
+          Add combo to cart · {{ comboPrice | currency }}
         </button>
-      </article>
-    }
-  </div>
+      </div>
+    </section>
+  }
 </main>
