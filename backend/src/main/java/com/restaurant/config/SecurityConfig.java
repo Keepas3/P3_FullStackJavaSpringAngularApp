@@ -17,6 +17,7 @@ public class SecurityConfig {
         return http
                     .authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.GET, "/api/menu", "/api/orders/track/*").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/orders/guest").permitAll()
                         .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated())
                     // Angular reads the XSRF-TOKEN cookie and sends it back on put, post and delete
