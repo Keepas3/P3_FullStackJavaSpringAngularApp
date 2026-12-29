@@ -1,1 +1,17 @@
-<h1>Menu Page Testing</h1>
+<main>
+  <h1>Menu</h1>
+
+  @if (loading()) {
+    <p>Loading the menu...</p>
+  } @else if (failed()) {
+    <p role="alert">Sorry, the menu could not be loaded. Please try again.</p>
+  } @else {
+    <div class="items">
+      @for (item of items(); track item.itemId) {
+        <app-menu-item-card [item]="item" />
+      } @empty {
+        <p>No menu items yet.</p>
+      }
+    </div>
+  }
+</main>

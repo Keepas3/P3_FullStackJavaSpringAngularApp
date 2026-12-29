@@ -1,0 +1,26 @@
+main {
+  box-sizing: border-box;
+  max-width: 1800px;
+  padding: 44px clamp(24px, 4vw, 64px) 64px;
+  color: #202020;
+}
+
+h1 {
+  margin: 0 0 24px;
+  font-size: 32px;
+  letter-spacing: -0.035em;
+}
+
+.items {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px 24px;
+}
+
+@media (max-width: 950px) {
+  .items { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  main { padding: 28px 20px; }
+}
