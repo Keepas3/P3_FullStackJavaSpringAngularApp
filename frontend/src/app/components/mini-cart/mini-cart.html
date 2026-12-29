@@ -1,0 +1,38 @@
+<div (keydown.escape)="open.set(false); trigger.focus()">
+  <button #trigger type="button" class="cart-link btn-secondary"
+          [attr.aria-expanded]="open()" (click)="open.set(!open())">
+    Cart ({{ cart.itemCount() }})
+    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16">
+      <path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    </svg>
+  </button>
+  @if (open()) {
+    <section aria-label="Cart preview">
+      <header>
+        <h2>Your cart ({{ cart.itemCount() }})</h2>
+        <button class="close" type="button" aria-label="Close cart preview"
+                (click)="open.set(false); trigger.focus()">×</button>
+      </header>
+      @if (cart.itemCount()) {
+        <ul>
+          @for (line of cart.items(); track line.item.itemId) {
+            <li>
+              @if (line.item.imageUrl) {
+                <img [src]="line.item.imageUrl" alt="" width="48" height="48">
+              }
+              <div>
+                <strong>{{ line.item.name }}</strong>
+                <small>{{ line.quantity }} × {{ line.item.price | currency }}</small>
+              </div>
+              <strong>{{ line.quantity * line.item.price | currency }}</strong>
+            </li>
+          }
+        </ul>
+        <p class="subtotal">Subtotal <strong>{{ cart.total() | currency }}</strong></p>
+      } @else {
+        <p>Your cart is empty.</p>
+      }
+      <a class="btn-primary" routerLink="/cart" (click)="open.set(false)">View cart</a>
+    </section>
+  }
+</div>

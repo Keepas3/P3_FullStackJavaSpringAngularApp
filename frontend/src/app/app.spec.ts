@@ -50,6 +50,8 @@ describe('App', () => {
     expect(page.querySelector('footer .details a[href^="tel:"]')).not.toBeNull();
     const footer = page.querySelector('footer')!;
     expect(footer.querySelector('nav, button')).toBeNull();
+    page.querySelector<HTMLButtonElement>('.cart-link')!.click();
+    await fixture.whenStable();
     page.querySelector<HTMLAnchorElement>('nav a[href="/cart"]')!.click();
     await fixture.whenStable();
     expect(page.querySelector('h1')?.textContent).toBe('Your cart');
@@ -93,7 +95,11 @@ describe('App', () => {
     await fixture.whenStable();
     await click('[aria-label="Add Double Cheeseburger to cart"]');
     await click('[aria-label="Add French Fries to cart"]');
+    await click('.cart-link');
+    expect(router.url).toBe('/');
+    expect(page.querySelector('.subtotal')?.textContent).toContain('$13.49');
     await click('nav a[href="/cart"]');
+    expect(page.querySelector('app-mini-cart section')).toBeNull();
     expect(page.querySelector('.summary')?.textContent).toContain('$13.49');
 
     await click('[aria-label="Increase quantity of French Fries"]');

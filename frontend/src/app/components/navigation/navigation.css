@@ -68,23 +68,6 @@ a:focus-visible {
     text-underline-offset: 4px;
 }
 
-.cart-link {
-    box-sizing: border-box;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 116px;
-    height: 42px;
-    padding: 0 16px;
-    border: 1px solid var(--border);
-    border-radius: var(--control-radius);
-    font-size: 15px;
-}
-
-.cart-link:hover {
-    background: var(--secondary-hover);
-}
-
 @media (max-width: 720px) {
     .nav {
         gap: 4px 12px;
@@ -105,11 +88,6 @@ a:focus-visible {
         gap: 16px;
     }
 
-    .cart-link {
-        min-width: 0;
-        padding: 0 10px;
-    }
-
     a {
         display: inline-flex;
         align-items: center;
@@ -120,5 +98,4 @@ a:focus-visible {
 @media (max-width: 360px) {
     .nav, .user-links { column-gap: 8px; }
     .brand { font-size: 22px; }
-    .cart-link { padding-inline: 6px; }
 }
