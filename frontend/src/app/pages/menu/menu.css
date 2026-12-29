@@ -11,16 +11,35 @@ h1 {
   letter-spacing: -0.035em;
 }
 
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filters button { min-height: 44px; }
+.filters [aria-pressed="true"] {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--surface);
+}
+
+section { margin-top: 32px; }
+h2 { margin-bottom: 16px; }
+
 .items {
+  --menu-photo-ratio: 3 / 2;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 32px 24px;
 }
 
 @media (max-width: 950px) {
-  .items { grid-template-columns: 1fr; }
+  .items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 600px) {
   main { padding: 28px 20px; }
+  .items { grid-template-columns: 1fr; }
+  .filters button { padding-inline: 10px; font-size: 14px; }
 }
