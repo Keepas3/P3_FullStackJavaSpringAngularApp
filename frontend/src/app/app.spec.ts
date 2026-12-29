@@ -106,9 +106,11 @@ describe('App', () => {
     expect(status.textContent).toContain(page.querySelector('article h3')!.textContent);
     expect(status.textContent).toContain('Qty 1');
 
-    add.click();
+    page.querySelector<HTMLButtonElement>('article [aria-label^="Increase"]')!.click();
     await fixture.whenStable();
     expect(status.textContent).toContain('Qty 2');
+    expect(page.querySelector('.cart-link')?.textContent).toContain('(2)');
+    expect(page.querySelector('article .quantity strong')?.textContent).toBe('2');
     expect(status.children.length).toBe(1);
 
     await router.navigateByUrl('/cart');

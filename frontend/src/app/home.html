@@ -19,7 +19,7 @@
 
   <div class="items">
     @for (item of featured; track item.itemId) {
-      <app-menu-item-card [item]="item" />
+      <app-menu-item-card [item]="item" [showQuantityControls]="true" />
     }
   </div>
 </main>
