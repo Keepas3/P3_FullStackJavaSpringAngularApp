@@ -1,8 +1,31 @@
-import { Component } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { MenuItemCard } from '../../components/menu-item-card/menu-item-card';
+import { MenuItem } from '../../models/menu-item.model';
+import { MenuService } from '../../services/menu.service';
 
 @Component({
-    selector: 'app-menu',
-    templateUrl: './menu.html',
-    styleUrl: './menu.css',
+  selector: 'app-menu',
+  imports: [MenuItemCard],
+  templateUrl: './menu.html',
+  styleUrl: './menu.css',
 })
-export class Menu{}
+export class Menu {
+  private readonly menuService = inject(MenuService);
+
+  protected readonly items = signal<MenuItem[]>([]);
+  protected readonly loading = signal(true);
+  protected readonly failed = signal(false);
+
+  constructor() {
+    this.menuService.getMenu().subscribe({
+      next: (items) => {
+        this.items.set(items);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.failed.set(true);
+        this.loading.set(false);
+      },
+    });
+  }
+}
