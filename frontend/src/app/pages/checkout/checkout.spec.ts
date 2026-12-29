@@ -17,6 +17,28 @@ describe('Checkout', () => {
     expect(fixture.nativeElement.querySelector('form')).toBeNull();
   });
 
+  it('hides guest checkout after returning to the cart and removing the last item', async () => {
+    const cart = TestBed.inject(CartService);
+    cart.addItem({
+      itemId: 4, name: 'Fries', price: 3.5, category: 'Sides',
+      description: null, imageUrl: null,
+    });
+    const fixture = await RouterTestingHarness.create('/guest-checkout');
+    fixture.routeNativeElement!.querySelector<HTMLAnchorElement>('a[href="/cart"]')!.click();
+    await fixture.fixture.whenStable();
+    fixture.detectChanges();
+
+    const page = fixture.routeNativeElement!;
+    const remove = Array.from(page.querySelectorAll('button')).find(
+      button => button.textContent.trim() === 'Remove'
+    );
+    remove!.click();
+    fixture.detectChanges();
+    expect(page.textContent).toContain('Your cart is empty');
+    expect(page.querySelector('a[href="/guest-checkout"]')).toBeNull();
+    expect(cart.total()).toBe(0);
+  });
+
   it('shows the shared total and validates a preview without clearing the cart', async () => {
     const cart = TestBed.inject(CartService);
     cart.addItem({
@@ -38,8 +60,12 @@ describe('Checkout', () => {
     };
 
     await preview('');
+    expect(TestBed.inject(Router).url).toBe('/guest-checkout');
     expect(page.textContent).toContain('Enter your email address');
     await preview('invalid');
+    expect(TestBed.inject(Router).url).toBe('/guest-checkout');
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(cart.itemCount()).toBe(2);
     expect(page.textContent).toContain('Enter a valid email');
     await preview('guest@example.com');
     expect(TestBed.inject(Router).url).toBe('/order-confirmation');
