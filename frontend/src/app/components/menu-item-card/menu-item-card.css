@@ -38,4 +38,10 @@ button { margin-top: auto; padding-inline: 12px; }
 
 @media (max-width: 950px) {
   img { aspect-ratio: 2 / 1; }
+  button { min-height: 44px; }
+}
+
+@media (min-width: 720px) and (max-width: 950px) {
+  h3 { font-size: 18px; }
+  strong { font-size: 16px; }
 }

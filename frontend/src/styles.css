@@ -103,6 +103,7 @@ main a, main button, .btn-primary, .btn-secondary {
   gap: 12px;
 }
 
+.order-summary .row span:first-child { overflow-wrap: anywhere; }
 .order-summary .row span:last-child { white-space: nowrap; }
 
 .order-summary .total {
@@ -111,7 +112,12 @@ main a, main button, .btn-primary, .btn-secondary {
   font-size: 20px;
 }
 
-@media (max-width: 800px) {
+@media (min-width: 720px) and (max-width: 950px) {
+  .checkout { grid-template-columns: minmax(0, 1fr) 42%; gap: 24px; }
+  .checkout .order-summary { padding: 20px; }
+}
+
+@media (max-width: 719px) {
   .checkout { grid-template-columns: 1fr; gap: var(--panel-padding); }
 }
 
