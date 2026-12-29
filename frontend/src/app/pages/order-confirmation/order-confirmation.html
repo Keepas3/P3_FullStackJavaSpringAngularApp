@@ -1,4 +1,4 @@
-<main>
+<main class="checkout-page checkout">
   @if (email && cart.itemCount()) {
     <section>
       <p class="label">Sample order #1042</p>
@@ -11,12 +11,12 @@
       <p class="email">Receipt and tracking email<br><strong>{{ email }}</strong></p>
 
       <div class="actions">
-        <a class="primary" routerLink="/">Back to home</a>
+        <a class="btn-primary" routerLink="/">Back to home</a>
         <a routerLink="/cart">Return to cart</a>
       </div>
     </section>
 
-    <aside>
+    <aside class="order-summary">
       <h2>Order summary</h2>
       @for (line of cart.items(); track line.item.itemId) {
         <div class="row">
@@ -35,7 +35,7 @@
       <h1>No order to preview</h1>
       <p>Start a guest checkout from your cart to see the order summary.</p>
       <div class="actions">
-        <a class="primary" routerLink="/">Back to home</a>
+        <a class="btn-primary" routerLink="/">Back to home</a>
         <a routerLink="/cart">View cart</a>
       </div>
     </section>

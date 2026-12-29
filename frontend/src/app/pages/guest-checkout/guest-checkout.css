@@ -1,22 +1,4 @@
-main {
-  box-sizing: border-box;
-  max-width: 1800px;
-  padding: 44px clamp(24px, 4vw, 64px);
-  color: #202020;
-}
-
-h1, h2 { margin: 0; letter-spacing: -0.035em; }
-h1 { font-size: clamp(32px, 3.6vw, 44px); margin-bottom: 8px; }
-h2 { font-size: 24px; }
-p { margin: 0; color: #606060; line-height: 1.5; }
-
-form {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(360px, 38%);
-  gap: 8%;
-  align-items: start;
-  margin-top: 24px;
-}
+form { margin-top: 24px; }
 
 label, a {
   display: block;
@@ -25,59 +7,26 @@ label, a {
   font-weight: 600;
 }
 
-a { color: inherit; text-underline-offset: 3px; }
-
 input, button {
   box-sizing: border-box;
   width: 100%;
   padding: 13px;
-  border-radius: 8px;
   font: inherit;
 }
 
-input { margin: 6px 0 14px; border: 1px solid #bbb; }
-input[aria-invalid="true"] { border-color: #a12424; }
-.error { color: #a12424; }
+input { border-radius: var(--control-radius); margin: 6px 0 14px; border: 1px solid #bbb; }
+input[aria-invalid="true"] { border-color: var(--error); }
+.error { color: var(--error); }
 #email-help, aside p { font-size: 15px; }
 
 .pickup {
   margin: 24px 0 16px;
   padding-top: 22px;
-  border-top: 1px solid #ddd;
+  border-top: 1px solid var(--divider);
   font-size: 21px;
 }
 
 .pickup + p { color: inherit; }
 
-aside {
-  display: grid;
-  gap: 18px;
-  padding: 28px;
-  border: 1px solid #ccc;
-  border-radius: 12px;
-}
-
-.row { display: flex; justify-content: space-between; gap: 12px; }
-.row span:last-child { white-space: nowrap; }
-.total { border-top: 1px solid #ddd; padding-top: 18px; font-size: 20px; }
-
-button {
-  background: #202020;
-  color: white;
-  border: none;
-  cursor: pointer;
-  font-weight: 600;
-}
-
-button:hover { background: #404040; }
+button { font-weight: 600; }
 [role="status"] { text-align: center; font-size: 13px; }
-
-@media (max-width: 800px) {
-  form { grid-template-columns: 1fr; gap: 28px; }
-}
-
-@media (max-width: 600px) {
-  main { padding: 28px 20px; }
-  aside { padding: 18px; }
-  h2 { font-size: 21px; }
-}

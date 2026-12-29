@@ -4,7 +4,7 @@
 
 .nav-bar {
     border-bottom: 1px solid #d9d9d9;
-    background: #fff;
+    background: var(--surface);
 }
 
 .nav {
@@ -13,10 +13,10 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 12px 39px;
-    max-width: 1800px;
+    max-width: var(--page-width);
     min-height: 80px;
     margin: 0 auto;
-    padding: 16px clamp(24px, 4vw, 64px);
+    padding: 16px var(--page-gutter);
 }
 
 a {
@@ -76,13 +76,13 @@ a:focus-visible {
     min-width: 116px;
     height: 42px;
     padding: 0 16px;
-    border: 1px solid #ccc;
-    border-radius: 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--control-radius);
     font-size: 15px;
 }
 
 .cart-link:hover {
-    background: #f4f4f4;
+    background: var(--secondary-hover);
 }
 
 @media (max-width: 720px) {
