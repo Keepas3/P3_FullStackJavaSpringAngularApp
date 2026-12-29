@@ -3,13 +3,68 @@ import { provideRouter, Router } from '@angular/router';
 import { App } from '../app';
 import { routes } from '../app.routes';
 import { MenuItem } from '../models/menu-item.model';
-import { CartService } from './cart.service';
+import { vi } from 'vitest';
+import { CART_STORAGE_KEY, CartService } from './cart.service';
 
 describe('CartService', () => {
+  beforeEach(() => localStorage.removeItem(CART_STORAGE_KEY));
+
   const burger: MenuItem = {
     itemId: 1, name: 'Burger', price: 9.99, category: 'Burgers',
     description: null, imageUrl: null,
   };
+
+  it('restores changed quantities and recalculates totals without replaying the popup', () => {
+    const cart = new CartService();
+    cart.addItem(burger);
+    cart.increaseQuantity(1);
+    cart.addItem({ ...burger, itemId: 2, name: 'Fries', price: 3.50 });
+
+    // A fresh service reads the same browser storage as a page reload.
+    const restored = new CartService();
+    expect(restored.itemCount()).toBe(3);
+    expect(restored.total()).toBe(23.48);
+    expect(restored.lastAdded()).toBeNull();
+
+    restored.decreaseQuantity(1);
+    restored.removeItem(2);
+    expect(new CartService().items()).toEqual([{ item: burger, quantity: 1 }]);
+  });
+
+  it('deletes saved items when the last serving is removed or the cart is cleared', () => {
+    const cart = new CartService();
+    cart.addItem(burger);
+    expect(localStorage.getItem(CART_STORAGE_KEY)).not.toBeNull();
+    cart.decreaseQuantity(1);
+    expect(localStorage.getItem(CART_STORAGE_KEY)).toBeNull();
+
+    cart.addItem(burger);
+    cart.clear();
+    expect(localStorage.getItem(CART_STORAGE_KEY)).toBeNull();
+    expect(new CartService().items()).toEqual([]);
+  });
+
+  it('ignores broken storage and invalid cart entries', () => {
+    localStorage.setItem(CART_STORAGE_KEY, 'bad JSON');
+    expect(new CartService().items()).toEqual([]);
+    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify([
+      null, { item: burger, quantity: -1 }, { item: burger, quantity: 2 },
+    ]));
+    expect(new CartService().itemCount()).toBe(2);
+  });
+
+  it('keeps the cart usable when browser storage is blocked', () => {
+    vi.stubGlobal('localStorage', undefined);
+    try {
+      const cart = new CartService();
+      cart.addItem(burger);
+      expect(cart.total()).toBe(9.99);
+      cart.clear();
+      expect(cart.itemCount()).toBe(0);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 
   it('groups matching IDs and counts every serving', () => {
     const cart = TestBed.inject(CartService);

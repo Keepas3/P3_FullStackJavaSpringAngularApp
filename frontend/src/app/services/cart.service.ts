@@ -1,6 +1,8 @@
 import { computed, Injectable, signal } from '@angular/core';
 import { MenuItem } from '../models/menu-item.model';
 
+export const CART_STORAGE_KEY = 'restaurant.cart.v1';
+
 export interface CartItem {
   readonly item: MenuItem;
   readonly quantity: number;
@@ -8,28 +10,62 @@ export interface CartItem {
 
 @Injectable({ providedIn: 'root' })
 export class CartService {
-  private readonly cartItems = signal<readonly CartItem[]>([]);
+  private readonly cartItems = signal<readonly CartItem[]>(this.loadItems());
   readonly items = this.cartItems.asReadonly();
 
   readonly itemCount = computed(() =>
     this.items().reduce((count, line) => count + line.quantity, 0)
   );
   readonly total = computed(() =>
-  this.items().reduce( (cents, line) => cents + Math.round(line.item.price * 100) * line.quantity, 0
-  ) / 100
-);
+    this.items().reduce(
+      (cents, line) => cents + Math.round(line.item.price * 100) * line.quantity, 0
+    ) / 100
+  );
 
   private readonly confirmation = signal<CartItem | null>(null);
   readonly lastAdded = this.confirmation.asReadonly();
   private confirmationTimer?: ReturnType<typeof setTimeout>;
 
+  private loadItems(): CartItem[] {
+    try {
+      const saved = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) ?? '[]');
+      if (!Array.isArray(saved)) return [];
+
+      return saved.filter(line =>
+        Number.isSafeInteger(line?.quantity) && line.quantity > 0 &&
+        Number.isSafeInteger(line.item?.itemId) &&
+        typeof line.item.name === 'string' &&
+        Number.isFinite(line.item.price) && line.item.price >= 0 &&
+        typeof line.item.category === 'string' &&
+        (line.item.description === null || typeof line.item.description === 'string') &&
+        (line.item.imageUrl === null || typeof line.item.imageUrl === 'string')
+      );
+    } catch {
+      // Storage may be blocked or contain invalid JSON.
+      return [];
+    }
+  }
+
+  private setItems(items: readonly CartItem[]): void {
+    this.cartItems.set(items);
+    try {
+      if (items.length) {
+        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+      } else {
+        localStorage.removeItem(CART_STORAGE_KEY);
+      }
+    } catch {
+      // The cart still works in memory when storage is unavailable.
+    }
+  }
+
   addItem(item: MenuItem): void {
     const existing = this.items().find(line => line.item.itemId === item.itemId);
     const added = { item, quantity: (existing?.quantity ?? 0) + 1 };
 
-    this.cartItems.update(items => existing
-      ? items.map(line => line === existing ? added : line)
-      : [...items, added]
+    this.setItems(existing
+      ? this.items().map(line => line === existing ? added : line)
+      : [...this.items(), added]
     );
 
     clearTimeout(this.confirmationTimer);
@@ -60,16 +96,14 @@ export class CartService {
       return;
     }
 
-    this.cartItems.update(items =>
-      items.map(entry => entry === line ? { ...entry, quantity } : entry)
-    );
+    this.setItems(this.items().map(entry => entry === line ? { ...entry, quantity } : entry));
   }
 
   removeItem(itemId: number): void {
-    this.cartItems.update(items => items.filter(line => line.item.itemId !== itemId));
+    this.setItems(this.items().filter(line => line.item.itemId !== itemId));
   }
 
   clear(): void {
-    this.cartItems.set([]);
+    this.setItems([]);
   }
 }
