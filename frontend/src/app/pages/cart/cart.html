@@ -5,7 +5,7 @@
     <div class = "empty">
         <h2> Your cart is empty</h2>
         <p> Add any item and it will show up here.</p>
-        <a routerLink="/menu"> Browse the menu</a>
+        <a class="btn-primary" routerLink="/menu"> Browse the menu</a>
     </div>
   } @else {
     <p>{{ cart.itemCount() }} {{ cart.itemCount() === 1 ? 'item' : 'items' }} for pickup</p>
@@ -17,10 +17,10 @@
             <img [src]="line.item.imageUrl" alt="" width="96">
             <h2>{{ line.item.name }}</h2>
 
-            <button (click)="cart.decreaseQuantity(line.item.itemId)"
+            <button class="btn-secondary" (click)="cart.decreaseQuantity(line.item.itemId)"
                     [attr.aria-label]="'Decrease quantity of ' + line.item.name">−</button>
             <span>{{ line.quantity }}</span>
-            <button (click)="cart.increaseQuantity(line.item.itemId)"
+            <button class="btn-secondary" (click)="cart.increaseQuantity(line.item.itemId)"
                     [attr.aria-label]="'Increase quantity of ' + line.item.name">+</button>
 
             <strong>{{ line.item.price * line.quantity | currency }}</strong>
@@ -30,7 +30,7 @@
         <a routerLink="/menu">Add more items</a>
       </section>
 
-      <aside class="summary">
+      <aside class="summary order-summary">
         <h2>Order summary</h2>
         @for (line of cart.items(); track line.item.itemId) {
           <p>
@@ -43,7 +43,7 @@
           <strong>{{ cart.total() | currency }}</strong>
         </p>
         <p>Pickup in about 20 minutes. Pay at pickup.</p>
-        <a routerLink="/login">Continue to checkout</a>
+        <a class="btn-primary" routerLink="/login">Continue to checkout</a>
         <a class="guest" routerLink="/guest-checkout">Continue as guest</a>
       </aside>
     </div>

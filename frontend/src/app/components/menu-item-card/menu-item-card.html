@@ -9,7 +9,7 @@
   @if (item().description) {
     <p>{{ item().description }}</p>
   }
-  <button type="button" (click)="cart.addItem(item())"
+  <button class="btn-secondary" type="button" (click)="cart.addItem(item())"
           [attr.aria-label]="'Add ' + item().name + ' to cart'">
     +&nbsp; Add to cart
   </button>
