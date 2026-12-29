@@ -1,11 +1,13 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { routes } from '../../app.routes';
 import { CartService } from '../../services/cart.service';
 import { GuestCheckout } from './guest-checkout';
 
 describe('GuestCheckout', () => {
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
   });
 
   it('hides the checkout form when the cart is empty', () => {
@@ -15,32 +17,42 @@ describe('GuestCheckout', () => {
     expect(fixture.nativeElement.querySelector('form')).toBeNull();
   });
 
-  it('shows the shared total and validates a preview without clearing the cart', () => {
+  it('shows the shared total and validates a preview without clearing the cart', async () => {
     const cart = TestBed.inject(CartService);
     cart.addItem({
       itemId: 4, name: 'Fries', price: 3.5, category: 'Sides',
       description: null, imageUrl: null,
     });
     cart.increaseQuantity(4);
-    const fixture = TestBed.createComponent(GuestCheckout);
-    fixture.detectChanges();
-    const page: HTMLElement = fixture.nativeElement;
+    const fixture = await RouterTestingHarness.create('/guest-checkout');
+    const page = fixture.routeNativeElement!;
     expect(page.querySelector('.total')?.textContent).toContain('$7.00');
 
     const input = page.querySelector('input')!;
-    const preview = (email: string) => {
+    const preview = async (email: string) => {
       input.value = email;
       input.dispatchEvent(new Event('input'));
       page.querySelector('button')!.click();
+      await fixture.fixture.whenStable();
       fixture.detectChanges();
     };
 
-    preview('');
+    await preview('');
     expect(page.textContent).toContain('Enter your email address');
-    preview('invalid');
+    await preview('invalid');
     expect(page.textContent).toContain('Enter a valid email');
-    preview('guest@example.com');
-    expect(page.querySelector('[role="status"]')?.textContent).toContain('ready for checkout');
+    await preview('guest@example.com');
+    expect(TestBed.inject(Router).url).toBe('/order-confirmation');
+    const confirmation = fixture.routeNativeElement!;
+    expect(confirmation.textContent).toContain('guest@example.com');
+    expect(confirmation.textContent).toContain('Sample order #1042');
+    expect(confirmation.querySelector('.total')?.textContent).toContain('$7.00');
     expect(cart.itemCount()).toBe(2);
+  });
+
+  it('does not show a sample order when opened directly', async () => {
+    const fixture = await RouterTestingHarness.create('/order-confirmation');
+    expect(fixture.routeNativeElement?.textContent).toContain('No order to preview');
+    expect(fixture.routeNativeElement?.querySelector('aside')).toBeNull();
   });
 });
