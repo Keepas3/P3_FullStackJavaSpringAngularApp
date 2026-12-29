@@ -17,6 +17,45 @@ describe('App', () => {
     expect(fixture.nativeElement.querySelector('h1')?.textContent).toBe('Order ahead for pickup');
   });
 
+  it('carries featured items and cart edits through guest checkout without signing in', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    const page: HTMLElement = fixture.nativeElement;
+    const click = async (selector: string) => {
+      page.querySelector<HTMLElement>(selector)!.click();
+      await fixture.whenStable();
+    };
+
+    fixture.detectChanges();
+    await router.navigateByUrl('/');
+    await fixture.whenStable();
+    await click('[aria-label="Add Double Cheeseburger to cart"]');
+    await click('[aria-label="Add French Fries to cart"]');
+    await click('nav a[href="/cart"]');
+    expect(page.querySelector('.summary')?.textContent).toContain('$13.49');
+
+    await click('[aria-label="Increase quantity of French Fries"]');
+    expect(page.querySelector('.summary')?.textContent).toContain('$16.99');
+    await click('[aria-label="Decrease quantity of Double Cheeseburger"]');
+    expect(page.querySelector('.summary')?.textContent).not.toContain('Double Cheeseburger');
+    expect(page.querySelector('.summary')?.textContent).toContain('$7.00');
+
+    await click('a[href="/guest-checkout"]');
+    expect(router.url).toBe('/guest-checkout');
+    expect(page.querySelector('.total')?.textContent).toContain('$7.00');
+    const email = page.querySelector<HTMLInputElement>('input[type="email"]')!;
+    email.value = 'guest@example.com';
+    email.dispatchEvent(new Event('input'));
+    await click('button[type="submit"]');
+
+    expect(router.url).toBe('/order-confirmation');
+    expect(page.textContent).toContain('guest@example.com');
+    expect(page.textContent).toContain('2 × French Fries');
+    expect(page.textContent).not.toContain('Double Cheeseburger');
+    expect(page.querySelector('.total')?.textContent).toContain('$7.00');
+  });
+
   it('updates one cart confirmation and hides it when leaving the page', async () => {
     TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
     const fixture = TestBed.createComponent(App);
