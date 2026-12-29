@@ -2,8 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
 import { routes } from './app.routes';
+import { CART_STORAGE_KEY } from './services/cart.service';
 
 describe('App', () => {
+  beforeEach(() => localStorage.removeItem(CART_STORAGE_KEY));
+
   it('shows the home page through the router', async () => {
     TestBed.configureTestingModule({
       imports: [App],

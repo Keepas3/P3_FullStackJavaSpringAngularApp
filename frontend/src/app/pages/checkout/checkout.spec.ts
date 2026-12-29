@@ -2,11 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
-import { CartService } from '../../services/cart.service';
+import { CART_STORAGE_KEY, CartService } from '../../services/cart.service';
 import { Checkout } from './checkout';
 
 describe('Checkout', () => {
   beforeEach(() => {
+    localStorage.removeItem(CART_STORAGE_KEY);
     TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
   });
 
