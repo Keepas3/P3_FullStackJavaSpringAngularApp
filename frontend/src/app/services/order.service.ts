@@ -1,0 +1,29 @@
+import { HttpClient, HttpXsrfTokenExtractor } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { switchMap } from 'rxjs';
+import { CartItem } from './cart.service';
+import { MenuService } from './menu.service';
+
+export interface OrderResponse {
+  orderId: number;
+  orderDate: string;
+  estimatedPickupTime: string;
+  status: string;
+  totalPrice: number;
+  items: { name: string; quantity: number; unitPrice: number }[];
+}
+
+@Injectable({ providedIn: 'root' })
+export class OrderService {
+  private readonly http = inject(HttpClient);
+  private readonly xsrf = inject(HttpXsrfTokenExtractor);
+  private readonly menu = inject(MenuService);
+
+  placeGuestOrder(email: string, cart: readonly CartItem[]) {
+    const items = cart.map(line => ({ itemId: line.item.itemId, quantity: line.quantity }));
+    // A customer can reach checkout from Home without first visiting Menu.
+    // Spring sets the XSRF cookie on a GET and Angular sends it with the POST.
+    const submit = () => this.http.post<OrderResponse>('/api/orders/guest', { email, items });
+    return this.xsrf.getToken() ? submit() : this.menu.getMenu().pipe(switchMap(submit));
+  }
+}

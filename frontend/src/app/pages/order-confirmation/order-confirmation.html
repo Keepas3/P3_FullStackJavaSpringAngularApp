@@ -1,14 +1,19 @@
 <main class="checkout-page checkout">
   @if (email && items.length) {
     <section>
-      <p class="label">Sample order #1042</p>
-      <h1><span aria-hidden="true">&#10003;</span>Order confirmation</h1>
-      <p>This is a preview. No order was placed or email sent.</p>
+      @if (order) {
+        <p class="label">Order #{{ order.orderId }}</p>
+        <h1><span aria-hidden="true">&#10003;</span>Order confirmation</h1>
+        <p>Order status: {{ order.status }}</p>
+      } @else {
+        <h1>Order preview</h1>
+        <p>No order was placed or email sent.</p>
+      }
 
       <h2 class="label">Estimated pickup</h2>
       <p class="time">{{ pickupTime | date:"MMM d 'at' h:mm a" }}</p>
       <p>Pick up at the counter using your order number.</p>
-      <p class="email">Receipt and tracking email<br><strong>{{ email }}</strong></p>
+      <p class="email">Contact email<br><strong>{{ email }}</strong></p>
 
       <div class="actions">
         <a class="btn-primary" routerLink="/">Back to home</a>
@@ -18,10 +23,10 @@
 
     <aside class="order-summary">
       <h2>Order summary</h2>
-      @for (line of items; track line.item.itemId) {
+      @for (line of items; track $index) {
         <div class="row">
-          <span>{{ line.quantity }} &times; {{ line.item.name }}</span>
-          <span>{{ line.quantity * line.item.price | currency }}</span>
+          <span>{{ line.quantity }} &times; {{ line.name }}</span>
+          <span>{{ line.quantity * line.unitPrice | currency }}</span>
         </div>
       }
       <div class="row total">
@@ -32,8 +37,8 @@
     </aside>
   } @else {
     <section>
-      <h1>No order to preview</h1>
-      <p>Start checkout from your cart to see the order summary.</p>
+      <h1>Order details unavailable</h1>
+      <p>This page only shows the order immediately after checkout.</p>
       <div class="actions">
         <a class="btn-primary" routerLink="/">Back to home</a>
         <a routerLink="/cart">View cart</a>
