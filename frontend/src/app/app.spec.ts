@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
 import { routes } from './app.routes';
-import { CART_STORAGE_KEY } from './services/cart.service';
+import { CART_STORAGE_KEY, CartService } from './services/cart.service';
 
 describe('App', () => {
   beforeEach(() => localStorage.removeItem(CART_STORAGE_KEY));
@@ -57,6 +57,36 @@ describe('App', () => {
     expect(page.textContent).toContain('2 × French Fries');
     expect(page.textContent).not.toContain('Double Cheeseburger');
     expect(page.querySelector('.total')?.textContent).toContain('$7.00');
+  });
+
+  it('clears the cart and restores the saved items from the Undo popup', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    const fixture = TestBed.createComponent(App);
+    const cart = TestBed.inject(CartService);
+    const page: HTMLElement = fixture.nativeElement;
+    fixture.detectChanges();
+    const burger = { itemId: 1, name: 'Burger', price: 9.99, category: 'Burgers',
+      description: null, imageUrl: null };
+    cart.addItem(burger);
+    cart.addItem(burger);
+    cart.addItem({ ...burger, itemId: 2, name: 'Fries', price: 3.50 });
+    const original = cart.items();
+    await TestBed.inject(Router).navigateByUrl('/cart');
+    await fixture.whenStable();
+
+    page.querySelector<HTMLButtonElement>('.cart-actions button')!.click();
+    await fixture.whenStable();
+    expect(page.textContent).toContain('Your cart is empty');
+    expect(page.querySelector('.cart-actions button')).toBeNull();
+    expect(localStorage.getItem(CART_STORAGE_KEY)).toBeNull();
+    expect(page.querySelector('[role="status"]')?.textContent).toContain('Cart cleared');
+
+    page.querySelector<HTMLButtonElement>('[role="status"] button')!.click();
+    await fixture.whenStable();
+    expect(page.querySelector('[role="status"] button')).toBeNull();
+    expect(page.querySelector('.cart-link')?.textContent).toContain('(3)');
+    expect(page.querySelector('.summary')?.textContent).toContain('$23.48');
+    expect(new CartService().items()).toEqual(original);
   });
 
   it('updates one cart confirmation and hides it when leaving the page', async () => {

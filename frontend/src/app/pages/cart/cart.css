@@ -22,7 +22,7 @@ img { width: 96px; height: 96px; border-radius: var(--control-radius); object-fi
 article h2 { flex: 1; min-width: 140px; }
 article strong { min-width: 70px; text-align: right; }
 
-article button:last-of-type {
+article button:last-of-type, .cart-actions button {
   border: 0;
   padding: 0;
   background: none;
@@ -30,7 +30,16 @@ article button:last-of-type {
   text-decoration: underline;
 }
 
-.lines > a { display: inline-block; margin-top: 20px; }
+.cart-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.cart-actions button { min-height: 44px; }
 
 .summary { display: flex; flex-direction: column; gap: 14px; }
 

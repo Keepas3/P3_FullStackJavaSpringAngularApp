@@ -24,6 +24,8 @@ export class CartService {
 
   private readonly confirmation = signal<CartItem | null>(null);
   readonly lastAdded = this.confirmation.asReadonly();
+  private readonly removal = signal<{ message: string; previous: readonly CartItem[] } | null>(null);
+  readonly undoMessage = computed(() => this.removal()?.message);
   private confirmationTimer?: ReturnType<typeof setTimeout>;
 
   private loadItems(): CartItem[] {
@@ -46,7 +48,13 @@ export class CartService {
     }
   }
 
-  private setItems(items: readonly CartItem[]): void {
+  private setItems(items: readonly CartItem[], undoMessage?: string): void {
+    // A later edit must never be overwritten by an older Undo.
+    this.dismissConfirmation();
+    if (undoMessage) {
+      this.removal.set({ message: undoMessage, previous: this.items() });
+      this.confirmationTimer = setTimeout(() => this.dismissConfirmation(), 8000);
+    }
     this.cartItems.set(items);
     try {
       if (items.length) {
@@ -68,7 +76,6 @@ export class CartService {
       : [...this.items(), added]
     );
 
-    clearTimeout(this.confirmationTimer);
     this.confirmation.set(added);
     this.confirmationTimer = setTimeout(() => this.confirmation.set(null), 2800);
   }
@@ -76,6 +83,7 @@ export class CartService {
   dismissConfirmation(): void {
     clearTimeout(this.confirmationTimer);
     this.confirmation.set(null);
+    this.removal.set(null);
   }
 
   increaseQuantity(itemId: number): void {
@@ -100,7 +108,18 @@ export class CartService {
   }
 
   removeItem(itemId: number): void {
-    this.setItems(this.items().filter(line => line.item.itemId !== itemId));
+    const removed = this.items().find(line => line.item.itemId === itemId);
+    if (!removed) return;
+    this.setItems(this.items().filter(line => line !== removed), removed.item.name + ' removed');
+  }
+
+  undoRemoval(): void {
+    const removal = this.removal();
+    if (removal) this.setItems(removal.previous);
+  }
+
+  clearWithUndo(): void {
+    if (this.items().length) this.setItems([], 'Cart cleared');
   }
 
   clear(): void {

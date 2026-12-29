@@ -38,6 +38,23 @@ span {
   margin-bottom: 3px;
 }
 
+.confirmation strong { overflow-wrap: anywhere; }
+
+.confirmation button {
+  pointer-events: auto;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--control-radius);
+  background: #ffffff1a;
+  color: #9af0ba;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.confirmation button:hover { background: #ffffff30; }
+
 svg { width: 16px; }
 
 small {

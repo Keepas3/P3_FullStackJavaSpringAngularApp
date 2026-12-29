@@ -17,5 +17,10 @@
       </div>
       <small>Qty {{ line.quantity }}</small>
     </div>
+  } @else if (cart.undoMessage(); as message) {
+    <div class="confirmation">
+      <strong>{{ message }}</strong>
+      <button type="button" (click)="cart.undoRemoval()">Undo</button>
+    </div>
   }
 </div>
