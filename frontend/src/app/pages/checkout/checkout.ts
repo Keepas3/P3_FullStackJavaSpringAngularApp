@@ -20,7 +20,7 @@ export class Checkout {
     validators: [Validators.required, Validators.email],
   });
 
-  protected previewOrder(event: Event): void {
+  protected async previewOrder(event: Event): Promise<void> {
     event.preventDefault();
     if (!this.cart.itemCount()) return;
     if (!this.customer) {
@@ -29,6 +29,12 @@ export class Checkout {
     }
 
     // Navigation info keeps the email out of the URL and browser history.
-    this.router.navigate(['/order-confirmation'], { info: this.customer?.email ?? this.email.value });
+    const submittedItems = this.cart.items();
+    const confirmed = await this.router.navigate(['/order-confirmation'], {
+      info: this.customer?.email ?? this.email.value,
+    });
+    if (confirmed && this.cart.items() === submittedItems) {
+      this.cart.clear();
+    }
   }
 }

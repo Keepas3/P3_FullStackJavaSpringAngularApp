@@ -40,7 +40,7 @@ describe('Checkout', () => {
     expect(cart.total()).toBe(0);
   });
 
-  it('shows the shared total and validates a preview without clearing the cart', async () => {
+  it('keeps items for invalid emails and clears them after guest confirmation', async () => {
     const cart = TestBed.inject(CartService);
     cart.addItem({
       itemId: 4, name: 'Fries', price: 3.5, category: 'Sides',
@@ -74,7 +74,8 @@ describe('Checkout', () => {
     expect(confirmation.textContent).toContain('guest@example.com');
     expect(confirmation.textContent).toContain('Sample order #1042');
     expect(confirmation.querySelector('.total')?.textContent).toContain('$7.00');
-    expect(cart.itemCount()).toBe(2);
+    expect(cart.itemCount()).toBe(0);
+    expect(localStorage.getItem(CART_STORAGE_KEY)).toBeNull();
   });
 
   it('previews account checkout from the cart without asking for an email', async () => {
@@ -100,11 +101,19 @@ describe('Checkout', () => {
     fixture.detectChanges();
     expect(TestBed.inject(Router).url).toBe('/order-confirmation');
     expect(fixture.routeNativeElement?.textContent).toContain('alex@example.com');
-    expect(cart.itemCount()).toBe(2);
+    expect(fixture.routeNativeElement?.textContent).toContain('$7.00');
+    expect(cart.itemCount()).toBe(0);
+    expect(localStorage.getItem(CART_STORAGE_KEY)).toBeNull();
   });
 
-  it('does not show a sample order when opened directly', async () => {
+  it('leaves the cart intact when confirmation is opened directly', async () => {
+    const cart = TestBed.inject(CartService);
+    cart.addItem({
+      itemId: 4, name: 'Fries', price: 3.5, category: 'Sides',
+      description: null, imageUrl: null,
+    });
     const fixture = await RouterTestingHarness.create('/order-confirmation');
+    expect(cart.itemCount()).toBe(1);
     expect(fixture.routeNativeElement?.textContent).toContain('No order to preview');
     expect(fixture.routeNativeElement?.querySelector('aside')).toBeNull();
   });
