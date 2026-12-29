@@ -6,6 +6,7 @@
   </div>
 }
 <router-outlet (activate)="cart.dismissConfirmation()" />
+<app-footer />
 
 <div class="cart-notice" role="status" aria-atomic="true">
   @if (cart.lastAdded(); as line) {

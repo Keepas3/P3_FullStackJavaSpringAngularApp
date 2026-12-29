@@ -39,6 +39,23 @@ describe('App', () => {
     expect(fixture.nativeElement.querySelector('h1')?.textContent).toBe('Order ahead for pickup');
   });
 
+  it('keeps the footer across routes and shows pickup details only on Home', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    const fixture = TestBed.createComponent(App);
+    const page: HTMLElement = fixture.nativeElement;
+    fixture.detectChanges();
+    await TestBed.inject(Router).navigateByUrl('/');
+    await fixture.whenStable();
+    expect(page.querySelector('.visit')?.textContent).toContain('Opening hours');
+    expect(page.querySelector('.visit a[href^="tel:"]')).not.toBeNull();
+    const footer = page.querySelector('footer')!;
+    footer.querySelector<HTMLAnchorElement>('a[href="/cart"]')!.click();
+    await fixture.whenStable();
+    expect(page.querySelector('h1')?.textContent).toBe('Your cart');
+    expect(page.querySelector('.visit')).toBeNull();
+    expect(page.querySelector('footer')).toBe(footer);
+  });
+
   it('carries featured items and cart edits through guest checkout without signing in', async () => {
     TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
     const fixture = TestBed.createComponent(App);
