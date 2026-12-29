@@ -1,3 +1,5 @@
+import { HttpXsrfTokenExtractor, provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -8,8 +10,13 @@ import { Checkout } from './checkout';
 describe('Checkout', () => {
   beforeEach(() => {
     localStorage.removeItem(CART_STORAGE_KEY);
-    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    TestBed.configureTestingModule({ providers: [
+      provideRouter(routes), provideHttpClient(), provideHttpClientTesting(),
+      { provide: HttpXsrfTokenExtractor, useValue: { getToken: () => 'test-token' } },
+    ] });
   });
+
+  afterEach(() => TestBed.inject(HttpTestingController).verify());
 
   it('hides the checkout form when the cart is empty', () => {
     const fixture = TestBed.createComponent(Checkout);
@@ -52,30 +59,68 @@ describe('Checkout', () => {
     expect(page.querySelector('.total')?.textContent).toContain('$7.00');
 
     const input = page.querySelector('input')!;
-    const preview = async (email: string) => {
+    const submit = (email: string) => {
       input.value = email;
       input.dispatchEvent(new Event('input'));
       page.querySelector('button')!.click();
-      await fixture.fixture.whenStable();
       fixture.detectChanges();
     };
 
-    await preview('');
+    submit('');
     expect(TestBed.inject(Router).url).toBe('/guest-checkout');
     expect(page.textContent).toContain('Enter your email address');
-    await preview('invalid');
+    submit('invalid');
     expect(TestBed.inject(Router).url).toBe('/guest-checkout');
     expect(input.getAttribute('aria-invalid')).toBe('true');
     expect(cart.itemCount()).toBe(2);
     expect(page.textContent).toContain('Enter a valid email');
-    await preview('guest@example.com');
+    submit('guest@example.com');
+    expect(page.querySelector('button')!.disabled).toBe(true);
+    expect(cart.itemCount()).toBe(2);
+    page.querySelector('form')!.dispatchEvent(new Event('submit'));
+    const request = TestBed.inject(HttpTestingController).expectOne('/api/orders/guest');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({
+      email: 'guest@example.com', items: [{ itemId: 4, quantity: 2 }],
+    });
+    request.flush({
+      orderId: 85, status: 'Pending', estimatedPickupTime: '2026-12-29T18:00:00Z',
+      totalPrice: 8, items: [{ name: 'French Fries', quantity: 2, unitPrice: 4 }],
+    }, { status: 201, statusText: 'Created' });
+    await fixture.fixture.whenStable();
+    fixture.detectChanges();
     expect(TestBed.inject(Router).url).toBe('/order-confirmation');
     const confirmation = fixture.routeNativeElement!;
     expect(confirmation.textContent).toContain('guest@example.com');
-    expect(confirmation.textContent).toContain('Sample order #1042');
-    expect(confirmation.querySelector('.total')?.textContent).toContain('$7.00');
+    expect(confirmation.textContent).toContain('Order #85');
+    expect(confirmation.textContent).toContain('Pending');
+    expect(confirmation.textContent).toContain('2 × French Fries');
+    expect(confirmation.querySelector('.total')?.textContent).toContain('$8.00');
     expect(cart.itemCount()).toBe(0);
     expect(localStorage.getItem(CART_STORAGE_KEY)).toBeNull();
+  });
+
+  it.each([201, 400, 403, 500])('keeps cart and email without a valid receipt (HTTP %i)', async status => {
+    const cart = TestBed.inject(CartService);
+    cart.addItem({
+      itemId: 4, name: 'Fries', price: 3.5, category: 'Sides',
+      description: null, imageUrl: null,
+    });
+    const fixture = await RouterTestingHarness.create('/guest-checkout');
+    const page = fixture.routeNativeElement!;
+    const input = page.querySelector('input')!;
+    input.value = 'guest@example.com';
+    input.dispatchEvent(new Event('input'));
+    page.querySelector('button')!.click();
+    TestBed.inject(HttpTestingController).expectOne('/api/orders/guest')
+      .flush({ orderId: 85, items: [{ name: 'Fries' }] }, { status, statusText: 'Test response' });
+    fixture.detectChanges();
+    expect(page.querySelector('[role="alert"]')).not.toBeNull();
+    expect(page.querySelector('button')!.disabled).toBe(false);
+    expect(input.value).toBe('guest@example.com');
+    expect(TestBed.inject(Router).url).toBe('/guest-checkout');
+    expect(cart.itemCount()).toBe(1);
+    expect(new CartService().itemCount()).toBe(1);
   });
 
   it('previews account checkout from the cart without asking for an email', async () => {
@@ -102,8 +147,8 @@ describe('Checkout', () => {
     expect(TestBed.inject(Router).url).toBe('/order-confirmation');
     expect(fixture.routeNativeElement?.textContent).toContain('alex@example.com');
     expect(fixture.routeNativeElement?.textContent).toContain('$7.00');
-    expect(cart.itemCount()).toBe(0);
-    expect(localStorage.getItem(CART_STORAGE_KEY)).toBeNull();
+    expect(cart.itemCount()).toBe(2);
+    expect(new CartService().itemCount()).toBe(2);
   });
 
   it('leaves the cart intact when confirmation is opened directly', async () => {
@@ -114,7 +159,7 @@ describe('Checkout', () => {
     });
     const fixture = await RouterTestingHarness.create('/order-confirmation');
     expect(cart.itemCount()).toBe(1);
-    expect(fixture.routeNativeElement?.textContent).toContain('No order to preview');
+    expect(fixture.routeNativeElement?.textContent).toContain('Order details unavailable');
     expect(fixture.routeNativeElement?.querySelector('aside')).toBeNull();
   });
 });

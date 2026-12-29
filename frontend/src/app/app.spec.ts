@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
@@ -81,7 +83,10 @@ describe('App', () => {
   });
 
   it('carries featured items and cart edits through guest checkout without signing in', async () => {
-    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    TestBed.configureTestingModule({ providers: [
+      provideRouter(routes), provideHttpClient(), provideHttpClientTesting(),
+    ] });
+    const http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(App);
     const router = TestBed.inject(Router);
     const page: HTMLElement = fixture.nativeElement;
@@ -114,7 +119,14 @@ describe('App', () => {
     const email = page.querySelector<HTMLInputElement>('input[type="email"]')!;
     email.value = 'guest@example.com';
     email.dispatchEvent(new Event('input'));
-    await click('button[type="submit"]');
+    page.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+    http.expectOne('/api/menu').flush([]);
+    http.expectOne('/api/orders/guest').flush({
+      orderId: 27, status: 'Pending', estimatedPickupTime: '2026-12-29T18:00:00Z',
+      totalPrice: 7, items: [{ name: 'French Fries', unitPrice: 3.5, quantity: 2 }],
+    }, { status: 201, statusText: 'Created' });
+    await fixture.whenStable();
+    http.verify();
 
     expect(router.url).toBe('/order-confirmation');
     expect(page.textContent).toContain('guest@example.com');

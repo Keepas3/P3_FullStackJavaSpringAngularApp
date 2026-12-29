@@ -5,24 +5,24 @@
     <a routerLink="/">Browse featured items</a>
   } @else {
     <p>{{ customer ? 'Preview with a sample account.' : 'No account needed.' }}</p>
-    <form class="checkout" novalidate (submit)="previewOrder($event)">
+    <form class="checkout" novalidate (submit)="placeOrder($event)">
       <section>
         @if (customer) {
           <h2>Pickup for</h2>
           <p><strong>{{ customer.name }}</strong></p>
           <p>{{ customer.email }}</p>
         } @else {
-          <h2>Where should we send your receipt?</h2>
+          <h2>Contact information</h2>
           <label for="email">Email address</label>
           <input id="email" type="email" autocomplete="email" required maxlength="254"
-                 placeholder="alex@example.com" [formControl]="email"
+                 placeholder="alex@example.com" [formControl]="email" [readOnly]="submitting()"
                  [attr.aria-invalid]="email.touched && email.invalid"
                  aria-describedby="email-help">
           <p id="email-help" aria-live="polite">
             @if (email.touched && email.invalid) {
               <span class="error">{{ email.hasError('required') ? 'Enter your email address.' : 'Enter a valid email address, like alex@example.com.' }}</span>
             } @else {
-              Your receipt will include your order number and tracking link.
+              We’ll show your order number on the next page.
             }
           </p>
         }
@@ -44,8 +44,15 @@
           <strong>{{ cart.total() | currency }}</strong>
         </div>
         <p>Pay at pickup.</p>
-        <button class="btn-primary" type="submit">Place order (preview)</button>
-        <p role="status">This preview clears your cart. No order or email will be sent.</p>
+        <button class="btn-primary" type="submit" [disabled]="submitting()">
+          {{ customer ? 'Preview order' : submitting() ? 'Placing order…' : 'Place order' }}
+        </button>
+        @if (customer) {
+          <p role="status">Preview only. No order will be placed.</p>
+        }
+        @if (error()) {
+          <p role="alert" class="error">{{ error() }}</p>
+        }
       </aside>
     </form>
   }
