@@ -1,5 +1,5 @@
 <main class="checkout-page checkout">
-  @if (email && cart.itemCount()) {
+  @if (email && items.length) {
     <section>
       <p class="label">Sample order #1042</p>
       <h1><span aria-hidden="true">&#10003;</span>Order confirmation</h1>
@@ -18,7 +18,7 @@
 
     <aside class="order-summary">
       <h2>Order summary</h2>
-      @for (line of cart.items(); track line.item.itemId) {
+      @for (line of items; track line.item.itemId) {
         <div class="row">
           <span>{{ line.quantity }} &times; {{ line.item.name }}</span>
           <span>{{ line.quantity * line.item.price | currency }}</span>
@@ -26,7 +26,7 @@
       }
       <div class="row total">
         <strong>Total</strong>
-        <strong>{{ cart.total() | currency }}</strong>
+        <strong>{{ total | currency }}</strong>
       </div>
       <p>Pay at the counter.</p>
     </aside>

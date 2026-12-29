@@ -121,6 +121,9 @@ describe('App', () => {
     expect(page.textContent).toContain('2 × French Fries');
     expect(page.textContent).not.toContain('Double Cheeseburger');
     expect(page.querySelector('.total')?.textContent).toContain('$7.00');
+    expect(page.querySelector('.cart-link')?.textContent).toContain('(0)');
+    await click('.cart-link');
+    expect(page.querySelector('app-mini-cart')?.textContent).toContain('Your cart is empty');
   });
 
   it('clears the cart and restores the saved items from the Undo popup', async () => {

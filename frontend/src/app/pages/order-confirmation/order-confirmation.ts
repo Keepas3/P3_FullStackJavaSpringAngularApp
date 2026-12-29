@@ -10,7 +10,10 @@ import { CartService } from '../../services/cart.service';
   styleUrl: './order-confirmation.css',
 })
 export class OrderConfirmation {
-  protected readonly cart = inject(CartService);
+  // Keep the receipt visible after checkout clears the live cart.
+  private readonly cart = inject(CartService);
+  protected readonly items = this.cart.items();
+  protected readonly total = this.cart.total();
   protected readonly email = inject(Router).currentNavigation()?.extras.info;
   protected readonly pickupTime = new Date(Date.now() + 20 * 60 * 1000);
 }
