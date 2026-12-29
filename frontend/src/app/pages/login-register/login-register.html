@@ -1,1 +1,65 @@
-<h1>Login Page</h1>
+<main>
+    <h1>Checkout</h1>
+    <p class="subtitle">Sign in, create an account or check out with just your email.</p>
+  
+    <div class="layout">
+      <section class="panel" aria-label="Account checkout">
+        <div class="tabs" role="tablist" aria-label="Account options">
+          <button
+            type="button"
+            role="tab"
+            [attr.aria-selected]="mode() === 'login'"
+            [class.active]="mode() === 'login'"
+            (click)="mode.set('login')"
+          >
+            Sign in
+          </button>
+          <button
+            type="button"
+            role="tab"
+            [attr.aria-selected]="mode() === 'register'"
+            [class.active]="mode() === 'register'"
+            (click)="mode.set('register')"
+          >
+            Create account
+          </button>
+        </div>
+  
+        @if (mode() === 'login') {
+          <form>
+            <label>
+              Email address
+              <input type="email" name="email" autocomplete="email" placeholder="monica@example.com" />
+            </label>
+            <label>
+              Password
+              <input type="password" name="password" autocomplete="current-password" />
+            </label>
+            <button class="primary" type="submit">Sign in and continue</button>
+          </form>
+        } @else {
+          <form>
+            <label>
+              Pickup name
+              <input type="text" name="name" autocomplete="name" placeholder="Monica Geller" />
+            </label>
+            <label>
+              Email address
+              <input type="email" name="email" autocomplete="email" placeholder="monica@example.com" />
+            </label>
+            <label>
+              Password
+              <input type="password" name="password" autocomplete="new-password" />
+            </label>
+            <button class="primary" type="submit">Create account and continue</button>
+          </form>
+        }
+      </section>
+  
+      <aside class="guest" aria-label="Guest checkout">
+        <h2>Guest checkout</h2>
+        <p>Use your email to get a confirmation and a private link to track this order.</p>
+        <a class="guest-button" routerLink="/guest-checkout">Continue as guest</a>
+      </aside>
+    </div>
+  </main>
