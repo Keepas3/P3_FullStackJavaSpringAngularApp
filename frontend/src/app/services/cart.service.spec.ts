@@ -90,21 +90,49 @@ describe('CartService', () => {
     }
   });
 
-  it('ignores broken storage and invalid cart entries', () => {
-    localStorage.setItem(CART_STORAGE_KEY, 'bad JSON');
-    expect(new CartService().items()).toEqual([]);
+  it.each(['bad JSON', '{}'])('warns about an unreadable saved cart (%s)', saved => {
+    localStorage.setItem(CART_STORAGE_KEY, saved);
+    const cart = new CartService();
+    expect(cart.items()).toEqual([]);
+    expect(cart.storageError()).toContain('load your saved cart');
+  });
+
+  it('restores valid items and warns about missing ones', () => {
     localStorage.setItem(CART_STORAGE_KEY, JSON.stringify([
       null, { item: burger, quantity: -1 }, { item: burger, quantity: 2 },
     ]));
-    expect(new CartService().itemCount()).toBe(2);
+    const cart = new CartService();
+    expect(cart.itemCount()).toBe(2);
+    expect(cart.storageError()).toContain('Some saved items');
+  });
+
+  it('keeps Undo available after a failed clear and removes the warning after a successful save', () => {
+    const cart = new CartService();
+    cart.addItem(burger);
+    const remove = vi.spyOn(Storage.prototype, 'removeItem').mockImplementationOnce(() => {
+      throw new Error('Storage blocked');
+    });
+    try {
+      cart.clearWithUndo();
+      expect(cart.itemCount()).toBe(0);
+      expect(cart.storageError()).toContain('Removed items may return');
+      expect(cart.undoMessage()).toBe('Cart cleared');
+      cart.undoRemoval();
+      expect(cart.storageError()).toBeNull();
+      expect(new CartService().itemCount()).toBe(1);
+    } finally {
+      remove.mockRestore();
+    }
   });
 
   it('keeps the cart usable when browser storage is blocked', () => {
     vi.stubGlobal('localStorage', undefined);
     try {
       const cart = new CartService();
+      expect(cart.storageError()).toContain('load your saved cart');
       cart.addItem(burger);
       expect(cart.total()).toBe(9.99);
+      expect(cart.storageError()).toContain('save your cart');
       cart.clear();
       expect(cart.itemCount()).toBe(0);
     } finally {

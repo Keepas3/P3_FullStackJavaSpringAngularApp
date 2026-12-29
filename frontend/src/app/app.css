@@ -55,6 +55,15 @@ span {
 
 .confirmation button:hover { background: #ffffff30; }
 
+.storage-warning {
+  box-sizing: border-box;
+  max-width: min(560px, 100% - 32px);
+  margin: 16px auto 0;
+  line-height: 1.4;
+}
+
+.storage-warning button { color: #ffda8a; }
+
 svg { width: 16px; }
 
 small {
