@@ -8,9 +8,12 @@ import java.util.List;
 import java.util.Optional;
 
 public interface OrderRepository extends JpaRepository<Order, Long> {
-    @EntityGraph(attributePaths = "items")
+    @EntityGraph(attributePaths = {"items", "items.menuItem"})
     List<Order> findByUser_UserIdOrderByOrderDateDesc(Long userId);
 
-    @EntityGraph(attributePaths = "items")
+    @EntityGraph(attributePaths = {"items", "items.menuItem"})
     Optional<Order> findByOrderIdAndUser_UserId(Long orderId, Long userId);
+
+    @EntityGraph(attributePaths = {"items", "items.menuItem"})
+    Optional<Order> findByTrackingTokenHash(String trackingTokenHash);
 }
