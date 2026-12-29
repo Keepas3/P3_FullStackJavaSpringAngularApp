@@ -34,11 +34,36 @@ strong {
 
 p { font-size: 14px; }
 
-button { margin-top: auto; padding-inline: 12px; }
+article > button, .quantity { margin-top: auto; }
+article > button { padding-inline: 12px; }
+
+.quantity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  overflow: hidden;
+}
+
+.quantity strong { font-size: 15px; font-variant-numeric: tabular-nums; }
+
+.quantity button {
+  width: 25%;
+  min-width: 44px;
+  min-height: 38px;
+  border: none;
+  background: var(--surface);
+  font-size: 20px;
+  cursor: pointer;
+  outline-offset: -3px;
+}
+
+.quantity button:hover { background: var(--secondary-hover); }
 
 @media (max-width: 950px) {
   img { aspect-ratio: 2 / 1; }
-  button { min-height: 44px; }
+  article > button, .quantity button { min-height: 44px; }
 }
 
 @media (min-width: 720px) and (max-width: 950px) {
