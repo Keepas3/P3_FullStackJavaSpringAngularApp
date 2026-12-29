@@ -1,4 +1,4 @@
-.hero, .items {
+.hero, .items, .details {
   display: grid;
   gap: 24px;
 }
@@ -54,20 +54,54 @@ h2 { font-size: 26px; }
   padding: 14px 47px;
 }
 
-.items {
+.items, .details {
   margin-top: 22px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.visit {
+  margin-top: 40px;
+  padding-top: 32px;
+  border-top: 1px solid var(--divider);
+}
+
+.visit > p { margin-top: 6px; font-size: 16px; }
+
+.details h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 18px;
+}
+
+.details svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.details p, .details address {
+  color: var(--muted);
+  font-size: 15px;
+  font-style: normal;
+  line-height: 1.7;
+}
+
+.details a { font-weight: 400; }
+
 @media (min-width: 720px) and (max-width: 950px) {
-  .hero, .items { gap: 16px; }
+  .hero, .items, .details { gap: 16px; }
   .hero img { height: 100%; }
   .hero p:not(.label) { font-size: 16px; }
   h1 { font-size: 30px; }
 }
 
 @media (max-width: 719px) {
-  .hero, .items { grid-template-columns: 1fr; }
+  .hero, .items, .details { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 600px) {
