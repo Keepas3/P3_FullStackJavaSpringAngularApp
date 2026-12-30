@@ -17,21 +17,29 @@
     <a routerLink="/menu">View full menu</a>
   </div>
 
-  <div class="items">
-    @for (item of featured; track item.itemId) {
-      <app-menu-item-card [item]="item" [showQuantityControls]="true" />
-    }
-  </div>
+  @if (loading()) {
+    <p>Loading featured favorites...</p>
+  } @else if (failed()) {
+    <p role="alert">We couldn't load featured favorites. Please try again later.</p>
+  } @else if (!featured().length) {
+    <p>No featured favorites are available right now.</p>
+  } @else {
+    <div class="items">
+      @for (item of featured(); track item.itemId) {
+        <app-menu-item-card [item]="item" [showQuantityControls]="true" />
+      }
+    </div>
+  }
 
-  @if (combo.length === 3) {
+  @if (combo(); as combo) {
     <section class="combo" aria-labelledby="combo-title">
       <img src="home/combo.jpg" alt="" loading="lazy">
       <div>
         <p class="label">Featured combo</p>
-        <h2 id="combo-title">Double Cheeseburger Combo</h2>
-        <p>A double cheeseburger, french fries and a strawberry shake.</p>
+        <h2 id="combo-title">{{ combo[0].name }} Combo</h2>
+        <p>A {{ combo[0].name.toLowerCase() }}, {{ combo[1].name.toLowerCase() }} and a {{ combo[2].name.toLowerCase() }}.</p>
         <button type="button" class="btn-primary" (click)="cart.addCombo(combo)">
-          Add combo to cart · {{ comboPrice | currency }}
+          Add combo to cart · {{ comboPrice() | currency }}
         </button>
       </div>
     </section>
