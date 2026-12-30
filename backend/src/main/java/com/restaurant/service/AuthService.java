@@ -1,5 +1,6 @@
 package com.restaurant.service;
 
+import com.restaurant.dto.LoginRequest;
 import com.restaurant.model.User;
 import com.restaurant.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -27,5 +28,14 @@ public class AuthService {
         user.setEmail(email.strip());
         user.setPasswordHash(passwordEncoder.encode(password));
         return userRepository.save(user);
+    }
+    public User login(String email, String password) {
+        User user = userRepository.findByEmail(email).orElse(null);
+
+        if (user == null || !passwordEncoder.matches(password, user.getPasswordHash())) {
+            throw new IllegalArgumentException("Invalid email or password");
+        }
+
+        return user;
     }
 }
