@@ -92,6 +92,7 @@ describe('Checkout', () => {
     expect(TestBed.inject(Router).url).toBe('/order-confirmation');
     const confirmation = fixture.routeNativeElement!;
     expect(confirmation.textContent).toContain('guest@example.com');
+    expect(confirmation.querySelector('h1')?.textContent).toContain('Order confirmed');
     expect(confirmation.textContent).toContain('Order #85');
     expect(confirmation.textContent).toContain('Pending');
     expect(confirmation.textContent).toContain('2 × French Fries');
@@ -121,6 +122,89 @@ describe('Checkout', () => {
     expect(TestBed.inject(Router).url).toBe('/guest-checkout');
     expect(cart.itemCount()).toBe(1);
     expect(new CartService().itemCount()).toBe(1);
+  });
+
+  async function openSignIn() {
+    TestBed.inject(CartService).addItem({
+      itemId: 4, name: 'Fries', price: 3.5, category: 'Sides', description: null, imageUrl: null,
+    });
+    const fixture = await RouterTestingHarness.create('/checkout');
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/account').flush(null, { status: 401, statusText: 'Unauthorized' });
+    fixture.detectChanges();
+    const page = fixture.routeNativeElement!;
+    const submit = (email: string, password: string) => {
+      const inputs = page.querySelectorAll('input');
+      inputs[0].value = email;
+      inputs[1].value = password;
+      inputs.forEach(input => input.dispatchEvent(new Event('input')));
+      page.querySelector('button')!.click();
+      fixture.detectChanges();
+    };
+    return { fixture, http, page, submit };
+  }
+
+  it('shows sign-in errors beside the fields and skips invalid requests', async () => {
+    const { http, page, submit } = await openSignIn();
+    expect(page.textContent).not.toContain('Enter your password');
+    submit('', '');
+    expect(page.querySelector('#login-email-help')?.textContent).toContain('Enter your email address');
+    expect(page.querySelector('#password-help')?.textContent).toContain('Enter your password');
+    submit('invalid', '   ');
+    expect(page.querySelector('#login-email-help')?.textContent).toContain('Enter a valid email');
+    expect(page.querySelector('#password')?.getAttribute('aria-invalid')).toBe('true');
+    submit('alex@example.com', 'a'.repeat(73));
+    expect(page.querySelector('#password-help')?.textContent).toContain('72 characters');
+    http.expectNone('/api/login');
+  });
+
+  it('confirms sign-in only after a successful retry and keeps the cart until checkout', async () => {
+    const { fixture, http, page, submit } = await openSignIn();
+    submit('alex@example.com', 'wrong');
+    http.expectOne('/api/login').flush(null, { status: 400, statusText: 'Bad Request' });
+    fixture.detectChanges();
+    expect(page.querySelector('[role="alert"]')?.textContent).toContain('Could not sign in');
+    expect(page.querySelector('[role="status"]')).toBeNull();
+
+    submit('alex@example.com', 'correct password');
+    expect(page.querySelector('button')!.disabled).toBe(true);
+    expect(page.querySelector('[role="status"]')).toBeNull();
+    const login = http.expectOne('/api/login');
+    expect(login.request.body).toEqual({ email: 'alex@example.com', password: 'correct password' });
+    login.flush({ name: 'Alex Morgan', email: 'alex@example.com' });
+    fixture.detectChanges();
+    expect(page.querySelector('[role="status"]')?.textContent).toContain('Signed in');
+    expect(page.querySelector('[role="alert"]')).toBeNull();
+    expect(page.textContent).toContain('Place order');
+    expect(TestBed.inject(CartService).itemCount()).toBe(1);
+
+    page.querySelector('button')!.click();
+    http.expectOne('/api/orders').flush(null, { status: 401, statusText: 'Unauthorized' });
+    fixture.detectChanges();
+    expect(page.querySelector('[role="status"]')).toBeNull();
+    expect(page.querySelector<HTMLInputElement>('#password')!.value).toBe('');
+    expect(page.textContent).toContain('Please sign in again');
+    expect(TestBed.inject(CartService).itemCount()).toBe(1);
+  });
+
+  it.each(['/checkout', '/guest-checkout'])('blocks more than 99 of an item on %s', async route => {
+    const item = { itemId: 4, name: 'Fries', price: 3.5, category: 'Sides',
+      description: null, imageUrl: null };
+    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify([{ item, quantity: 100 }]));
+    const fixture = await RouterTestingHarness.create(route);
+    if (route === '/checkout') {
+      TestBed.inject(HttpTestingController).expectOne('/api/account')
+        .flush({ name: 'Alex Morgan', email: 'alex@example.com' });
+      fixture.detectChanges();
+    }
+    const page = fixture.routeNativeElement!;
+    expect(page.querySelector('[role="alert"]')?.textContent).toContain('Reduce Fries to 99');
+    expect(page.querySelector('button')!.disabled).toBe(true);
+    page.querySelector('form')!.dispatchEvent(new Event('submit'));
+    TestBed.inject(CartService).decreaseQuantity(4);
+    fixture.detectChanges();
+    expect(page.querySelector('[role="alert"]')).toBeNull();
+    expect(page.querySelector('button')!.disabled).toBe(false);
   });
 
   it('submits account checkout from the cart without asking for an email', async () => {
@@ -153,6 +237,7 @@ describe('Checkout', () => {
     await fixture.fixture.whenStable();
     fixture.detectChanges();
     expect(TestBed.inject(Router).url).toBe('/order-confirmation');
+    expect(fixture.routeNativeElement?.querySelector('h1')?.textContent).toContain('Order confirmed');
     expect(fixture.routeNativeElement?.textContent).toContain('Order #45');
     expect(fixture.routeNativeElement?.textContent).toContain('alex@example.com');
     expect(fixture.routeNativeElement?.textContent).toContain('$7.00');
