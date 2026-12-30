@@ -1,0 +1,80 @@
+<main class="checkout-page">
+  @if (state() === 'loading') {
+    <p role="status">Loading your order...</p>
+  } @else if (state() === 'signed-out') {
+    <h1>Sign in to edit this order</h1>
+    <a routerLink="/login">Sign in</a>
+  } @else if (state() === 'not-found') {
+    <h1>Order not found</h1>
+    <a routerLink="/account">Back to my account</a>
+  } @else if (state() === 'unavailable') {
+    <p role="alert">We could not load your order. Refresh the page to try again.</p>
+  } @else if (state() === 'locked') {
+    <h1>This order can no longer be changed</h1>
+    <p>Only pending orders can be edited.</p>
+    <a routerLink="/account">Back to my account</a>
+  } @else {
+    <h1>Edit order #{{ order()?.orderId }}</h1>
+    <p class="subtitle">Change quantities, remove items or add something from the menu.</p>
+
+    <div class="checkout">
+      <section>
+        @for (line of lines(); track line.itemId) {
+          <div class="line">
+            <div>
+              <h2>{{ line.name }}</h2>
+              <button type="button" class="remove" [disabled]="saving()" (click)="remove(line.itemId)"
+                      [attr.aria-label]="'Remove ' + line.name">Remove</button>
+            </div>
+            <div class="quantity">
+              <button type="button" class="btn-secondary" [disabled]="saving() || line.quantity <= 1"
+                      (click)="changeQuantity(line.itemId, -1)"
+                      [attr.aria-label]="'Decrease quantity of ' + line.name">&minus;</button>
+              <span>{{ line.quantity }}</span>
+              <button type="button" class="btn-secondary" [disabled]="saving() || line.quantity >= 99"
+                      (click)="changeQuantity(line.itemId, 1)"
+                      [attr.aria-label]="'Increase quantity of ' + line.name">+</button>
+            </div>
+            <strong>{{ line.price * line.quantity | currency }}</strong>
+          </div>
+        } @empty {
+          <p>Keep at least one item on your order.</p>
+        }
+
+        @if (others().length) {
+          <div class="add">
+            <label for="add-item">Add an item</label>
+            <select id="add-item" #choice>
+              @for (item of others(); track item.itemId) {
+                <option [value]="item.itemId">{{ item.name }} ({{ item.price | currency }})</option>
+              }
+            </select>
+            <button type="button" class="btn-secondary" [disabled]="saving()"
+                    (click)="add(choice.value)">Add</button>
+          </div>
+        }
+      </section>
+
+      <aside class="order-summary">
+        <h2>Updated total</h2>
+        <div class="row">
+          <span>Current total</span>
+          <span>{{ order()?.totalPrice | currency }}</span>
+        </div>
+        <div class="row total">
+          <strong>New total</strong>
+          <strong aria-live="polite">{{ total() | currency }}</strong>
+        </div>
+        <p>Pay at the counter.</p>
+        @if (error()) {
+          <p class="error" role="alert">{{ error() }}</p>
+        }
+        <button type="button" class="btn-primary" (click)="save()"
+                [disabled]="saving() || !lines().length || !changed()">
+          {{ saving() ? 'Saving...' : 'Save changes' }}
+        </button>
+        <a routerLink="/account">Keep order as it was</a>
+      </aside>
+    </div>
+  }
+</main>

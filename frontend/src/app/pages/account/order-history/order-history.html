@@ -23,7 +23,12 @@
             {{ order.estimatedPickupTime | date: "MMM d 'at' h:mm a" }}
           }
         </p>
-        <a class="btn-primary" [routerLink]="['/orders', order.orderId]">Track order</a>
+        <div class="actions">
+          <a class="btn-primary" [routerLink]="['/orders', order.orderId]">Track order</a>
+          @if (order.status === 'Pending') {
+            <a class="btn-secondary" [routerLink]="['/orders', order.orderId, 'edit']">Edit order</a>
+          }
+        </div>
       </article>
     } @empty {
       <p>You have no current orders.</p>

@@ -20,7 +20,9 @@ section { display: grid; gap: 16px; }
 
 .heading h3 { font-size: 20px; }
 main p.items, .items { color: var(--text); overflow-wrap: anywhere; }
-.btn-primary { margin-top: 4px; padding-inline: 38px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-top: 4px; }
+.btn-primary { padding-inline: 38px; }
+.btn-secondary { padding: 13px 37px; }
 
 .past {
   display: grid;

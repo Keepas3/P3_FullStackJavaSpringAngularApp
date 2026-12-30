@@ -10,7 +10,7 @@ export interface OrderResponse {
   estimatedPickupTime: string;
   status: string;
   totalPrice: number;
-  items: { name: string; quantity: number; unitPrice: number }[];
+  items: { itemId: number; name: string; quantity: number; unitPrice: number }[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -33,6 +33,11 @@ export class OrderService {
     // Spring sets the XSRF cookie on a GET and Angular sends it with the POST.
     const submit = () => this.http.post<OrderResponse>(url, { ...contact, items });
     return this.xsrf.getToken() ? submit() : this.menu.getMenu().pipe(switchMap(submit));
+  }
+
+  // only pending orders can be changed, the server sets the prices and total
+  updateOrder(orderId: number, items: { itemId: number; quantity: number }[]) {
+    return this.http.put<OrderResponse>(`/api/orders/${orderId}`, { items }); 
   }
 
   // this is only for signed-in customers, the session cookie says who is asking

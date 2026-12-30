@@ -7,6 +7,7 @@ import { Cart } from './pages/cart/cart';
 import { Login } from './pages/login-register/login-register';
 import { Account } from './pages/account/account';
 import { OrderTracking } from './pages/order-tracking/order-tracking';
+import { EditOrder } from './pages/edit-order/edit-order';
 
 export const routes: Routes = [
     { path: '', component: Home },
@@ -19,5 +20,6 @@ export const routes: Routes = [
     { path: 'account', component: Account},
     { path: 'track/:token', component: OrderTracking },
     { path: 'orders/:orderId', component: OrderTracking },
+    { path: 'orders/:orderId/edit', component: EditOrder },
     { path: '**', redirectTo: '' },
 ];
