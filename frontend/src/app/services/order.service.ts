@@ -1,6 +1,6 @@
 import { HttpClient, HttpXsrfTokenExtractor } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { switchMap } from 'rxjs';
+import { switchMap, Observable } from 'rxjs';
 import { CartItem } from './cart.service';
 import { MenuService } from './menu.service';
 
@@ -25,5 +25,9 @@ export class OrderService {
     // Spring sets the XSRF cookie on a GET and Angular sends it with the POST.
     const submit = () => this.http.post<OrderResponse>('/api/orders/guest', { email, items });
     return this.xsrf.getToken() ? submit() : this.menu.getMenu().pipe(switchMap(submit));
+  }
+
+  trackGuestOrder(token: string): Observable<OrderResponse> {
+    return this.http.get<OrderResponse>(`/api/orders/track/${encodeURIComponent(token)}`);
   }
 }

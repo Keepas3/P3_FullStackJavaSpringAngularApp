@@ -7,6 +7,7 @@ import { OrderConfirmation } from './pages/order-confirmation/order-confirmation
 import { Cart } from './pages/cart/cart';
 import { Login } from './pages/login-register/login-register';
 import { Account } from './pages/account/account';
+import { OrderTracking } from './pages/order-tracking/order-tracking';
 
 // Preview only until sign-in provides the current customer.
 const sampleCustomer: User = { userId: 1, name: 'Alex Morgan', email: 'alex@example.com' };
@@ -20,5 +21,6 @@ export const routes: Routes = [
     { path: 'cart', component: Cart},
     { path: 'login', component: Login},
     { path: 'account', component: Account},
+    { path: 'track/:token', component: OrderTracking }, 
     { path: '**', redirectTo: '' },
 ];

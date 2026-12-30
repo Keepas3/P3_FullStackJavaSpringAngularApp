@@ -1,0 +1,44 @@
+.checkout { margin-top: 28px; }
+
+.label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.time { margin: 12px 0 24px; font-size: 30px; font-weight: 700; color: inherit; }
+
+ol {
+  list-style: none;
+  margin: 0;
+  padding: 28px 0 0;
+  border-top: 1px solid var(--divider);
+  counter-reset: step;
+}
+
+li {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  column-gap: 18px;
+  margin-bottom: 32px;
+  counter-increment: step;
+  color: var(--muted);
+}
+
+li::before {
+  content: counter(step);
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  font-weight: 700;
+}
+
+li.done { color: var(--text); }
+li.done::before { border-color: var(--text); background: var(--text); color: var(--surface); }
+li[aria-current='step'] strong { font-size: 19px; }
