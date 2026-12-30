@@ -27,6 +27,11 @@ export class OrderService {
     return this.xsrf.getToken() ? submit() : this.menu.getMenu().pipe(switchMap(submit));
   }
 
+  // this is only for signed-in customers, the session cookie says who is asking
+  getOrder(orderId: string): Observable<OrderResponse> {
+    return this.http.get<OrderResponse>(`/api/orders/${encodeURIComponent(orderId)}`);
+  }
+  
   trackGuestOrder(token: string): Observable<OrderResponse> {
     return this.http.get<OrderResponse>(`/api/orders/track/${encodeURIComponent(token)}`);
   }
