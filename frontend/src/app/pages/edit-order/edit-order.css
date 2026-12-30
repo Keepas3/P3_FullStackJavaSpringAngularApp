@@ -1,0 +1,39 @@
+.subtitle { margin-bottom: 24px; }
+
+.line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(70px, auto);
+  gap: 20px;
+  align-items: center;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--divider);
+}
+
+.line h2 { font-size: 20px; overflow-wrap: anywhere; }
+.line > strong { text-align: right; }
+.quantity { display: flex; align-items: center; gap: 14px; }
+.quantity .btn-secondary { min-width: 40px; }
+
+.remove {
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.add { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 24px; }
+.add label { font-weight: 600; }
+
+select {
+  max-width: 100%;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  font: inherit;
+}
+
+button:disabled { opacity: 0.55; cursor: default; }
+main .error { color: var(--error); }
+.order-summary > a { text-align: center; }
