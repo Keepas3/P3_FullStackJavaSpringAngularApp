@@ -1,0 +1,76 @@
+<main class="checkout-page">
+  @if (order(); as order) {
+    <h1>Order #{{ order.orderId }}</h1>
+    <p>Pickup at the counter</p>
+    @if (problem() === 'unavailable') {
+      <p role="alert">We could not refresh the status. Trying again shortly.</p>
+    }
+
+    <div class="checkout">
+      <section>
+        @if (order.status === 'Cancelled') {
+          <h2>This order was cancelled</h2>
+        } 
+        @else {
+          <p class="label">Estimated pickup</p>
+          <p class="time">{{ order.estimatedPickupTime | date: "MMM d 'at' h:mm a" }}</p>
+
+          <ol aria-label="Order status">
+            <li [class.done]="step(order.status) >= 1"
+                [attr.aria-current]="order.status === 'Pending' ? 'step' : null">
+              <strong>Order received</strong>
+              <span>Placed at {{ order.orderDate | date: 'h:mm a' }}</span>
+            </li>
+            <li [class.done]="step(order.status) >= 2"
+                [attr.aria-current]="order.status === 'Preparing' ? 'step' : null">
+              <strong>Preparing your order</strong>
+              @if (order.status === 'Preparing') {
+                <span>In progress</span>
+              }
+            </li>
+            <li [class.done]="step(order.status) >= 3"
+                [attr.aria-current]="order.status === 'Ready for pickup' ? 'step' : null">
+              <strong>Ready for pickup</strong>
+              <span>
+                @if (order.status === 'Completed') {
+                  Picked up
+                } 
+                @else {
+                  Estimated for {{ order.estimatedPickupTime | date: 'h:mm a' }}
+                }
+              </span>
+            </li>
+          </ol>
+        }
+        <a routerLink="/menu">Back to menu</a>
+      </section>
+
+      <aside class="order-summary">
+        <h2>Order summary</h2>
+        @for (item of order.items; track $index) {
+          <div class="row">
+            <span>{{ item.quantity }} &times; {{ item.name }}</span>
+            <span>{{ item.quantity * item.unitPrice | currency }}</span>
+          </div>
+        }
+        <div class="row total">
+          <strong>Total</strong>
+          <strong>{{ order.totalPrice | currency }}</strong>
+        </div>
+        <p>Pay at the counter.</p>
+      </aside>
+    </div>
+  } 
+  @else if (problem() === 'invalid-link') {
+    <h1>This tracking link is not valid</h1>
+    <p>Open the link from your confirmation email again and check that the whole address was copied.</p>
+    <a routerLink="/">Back to home</a>
+  } 
+  @else if (problem() === 'unavailable') {
+    <h1>Tracking is unavailable</h1>
+    <p role="alert">We could not load your order. Trying again shortly.</p>
+  } 
+  @else {
+    <p role="status">Loading your order...</p>
+  }
+</main>
