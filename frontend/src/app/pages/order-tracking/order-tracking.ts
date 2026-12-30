@@ -20,31 +20,44 @@ export class OrderTracking {
     private readonly orders = inject(OrderService); 
 
     protected readonly order = signal<OrderResponse | null>(null); 
-    protected readonly problem = signal<'invalid-link' | 'unavailable' | null>(null); 
+    protected readonly problem = signal<'invalid-link' | 'signed-out' | 'not-found' | 'unavailable' | null>(null);
 
+    // Used by /track/:token (guest) and /orders/:orderId (signed in).
     constructor() {
         inject(ActivatedRoute).paramMap.pipe(
-            map(params => params.get('token') ?? ''), 
-            // now loads, and then checks for a new status every 30 secs
-            switchMap(token => {
-                this.order.set(null); 
-                this.problem.set(null); 
+            // loads now, and then checks for a new status every 30 secs
+            switchMap(params => {
+                this.order.set(null);
+                this.problem.set(null);
+                const token = params.get('token');
+                const request = token !== null
+                    ? this.orders.trackGuestOrder(token)
+                    : this.orders.getOrder(params.get('orderId') ?? '');
                 return timer(0, 30_000).pipe(
-                    switchMap(() => this.orders.trackGuestOrder(token).pipe(
+                    switchMap(() => request.pipe(
                         catchError((error: HttpErrorResponse) => {
-                            // a temporay crash or failure keeps the last known on screen
-                            if (error.status === 404) this.order.set(null); 
-                            this.problem.set(error.status === 404 ? 'invalid-link' : 'unavailable');
-                            return EMPTY; 
+                            this.showError(error.status, token !== null);
+                            return EMPTY;
                         }),
                     )),
                 );
             }),
-            takeUntilDestroyed(), 
+            takeUntilDestroyed(),
         ).subscribe(order => {
             this.order.set(order);
-            this.problem.set(null); 
-        }); 
+            this.problem.set(null);
+        });
+    }
+
+    private showError(status: number, isGuest: boolean): void {
+        if (status === 401) this.problem.set('signed-out');
+        else if (status === 404 || status === 400) this.problem.set(isGuest ? 'invalid-link' : 'not-found');
+        else {
+            // a temporary failure keeps the last known order on screen
+            this.problem.set('unavailable');
+            return;
+        }
+        this.order.set(null);
     }
     
 

@@ -21,6 +21,7 @@ export const routes: Routes = [
     { path: 'cart', component: Cart},
     { path: 'login', component: Login},
     { path: 'account', component: Account},
-    { path: 'track/:token', component: OrderTracking }, 
+    { path: 'track/:token', component: OrderTracking },
+    { path: 'orders/:orderId', component: OrderTracking },
     { path: '**', redirectTo: '' },
 ];
