@@ -14,6 +14,16 @@ describe('Menu', () => {
     TestBed.configureTestingModule({ providers: [{ provide: MenuService, useValue: { getMenu } }] });
   });
 
+  it('shows an empty menu without filters or item cards when no items are available', () => {
+    getMenu.mockReturnValue(of([]));
+    const fixture = TestBed.createComponent(Menu);
+    fixture.detectChanges();
+    const page: HTMLElement = fixture.nativeElement;
+
+    expect(page.textContent).toContain('No menu items yet.');
+    expect(page.querySelector('.filters, article, [role="alert"]')).toBeNull();
+  });
+
   it('filters the loaded items and returns to the full menu without losing the cart', () => {
     const tea = { itemId: 1, name: 'Iced Tea', category: 'Drinks', price: 2.49 };
     getMenu.mockReturnValue(of([
