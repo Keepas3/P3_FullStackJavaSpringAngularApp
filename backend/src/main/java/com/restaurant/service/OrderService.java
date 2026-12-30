@@ -1,5 +1,11 @@
 package com.restaurant.service;
 
+import com.restaurant.dto.OrderRequest;
+import com.restaurant.model.OrderItem;
+import com.restaurant.repository.OrderItemRepository;
+import com.restaurant.repository.UserRepository;
+import java.time.Duration;
+import java.util.LinkedHashMap;
 import com.restaurant.model.MenuItem;
 import com.restaurant.model.Order;
 import com.restaurant.repository.MenuItemRepository;
@@ -18,7 +24,13 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final MenuItemRepository menuItemRepository;
 
-    public OrderService(OrderRepository orderRepository, MenuItemRepository menuItemRepository) {
+    private final UserRepository users;
+    private final OrderItemRepository lines;
+
+    public OrderService(OrderRepository orderRepository, MenuItemRepository menuItemRepository,
+                        UserRepository users, OrderItemRepository lines) {
+        this.users = users;
+        this.lines = lines;
         this.orderRepository = orderRepository;
         this.menuItemRepository = menuItemRepository;
     }
@@ -62,12 +74,53 @@ public class OrderService {
     }
 
     @Transactional
-    public Order cancelOrder(Long userId, Long orderId) {
-        Order order = getOrder(userId, orderId);
-        if (!"Pending".equals(order.getStatus())) {
-            throw new IllegalStateException("Only pending orders can be cancelled");
+    public Order placeOrder(Long userId, OrderRequest request) {
+        Order order = new Order();
+        order.setUser(users.findById(userId).orElseThrow());
+        order.setEstimatedPickupTime(order.getOrderDate().plus(Duration.ofMinutes(20)));
+        return saveItems(order, request);
+    }
+
+    @Transactional
+    public Order editOrder(Long userId, Long orderId, OrderRequest request) {
+        Order order = pendingOrder(userId, orderId);
+        lines.deleteAll(order.getItems());
+        lines.flush();
+        order.getItems().clear();
+        return saveItems(order, request);
+    }
+
+    private Order saveItems(Order order, OrderRequest request) {
+        Map<Long, Integer> quantities = new LinkedHashMap<>();
+        for (var item : request.items()) {
+            if (quantities.merge(item.itemId(), item.quantity(), Integer::sum) > 99) {
+                throw new IllegalArgumentException("Maximum quantity is 99");
+            }
         }
-        order.setStatus("Cancelled");
-        return orderRepository.save(order);
+        order.setTotalPrice(calculateTotal(quantities));
+        orderRepository.save(order);
+        for (MenuItem item : menuItemRepository.findAllById(quantities.keySet())) {
+            OrderItem line = new OrderItem();
+            line.setOrder(order);
+            line.setMenuItem(item);
+            line.setQuantity(quantities.get(item.getItemId()));
+            line.setUnitPrice(item.getPrice());
+            order.getItems().add(lines.save(line));
+        }
+        return order;
+    }
+
+    private Order pendingOrder(Long userId, Long orderId) {
+        Order order = orderRepository.findForUpdateByOrderIdAndUser_UserId(orderId, userId)
+                .orElseThrow(() -> new NoSuchElementException("Order not found"));
+        if (!"Pending".equals(order.getStatus())) {
+            throw new IllegalStateException("Only pending orders can be changed");
+        }
+        return order;
+    }
+
+    @Transactional
+    public void cancelOrder(Long userId, Long orderId) {
+        pendingOrder(userId, orderId).setStatus("Cancelled");
     }
 }

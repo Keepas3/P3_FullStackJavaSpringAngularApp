@@ -1,17 +1,12 @@
 <main class="checkout-page checkout">
-  @if (email && items.length) {
+  @if (email && order) {
     <section>
-      @if (order) {
-        <p class="label">Order #{{ order.orderId }}</p>
-        <h1><span aria-hidden="true">&#10003;</span>Order confirmation</h1>
-        <p>Order status: {{ order.status }}</p>
-      } @else {
-        <h1>Order preview</h1>
-        <p>No order was placed or email sent.</p>
-      }
+      <p class="label">Order #{{ order.orderId }}</p>
+      <h1><span aria-hidden="true">&#10003;</span>Order confirmation</h1>
+      <p>Order status: {{ order.status }}</p>
 
       <h2 class="label">Estimated pickup</h2>
-      <p class="time">{{ pickupTime | date:"MMM d 'at' h:mm a" }}</p>
+      <p class="time">{{ order.estimatedPickupTime | date:"MMM d 'at' h:mm a" }}</p>
       <p>Pick up at the counter using your order number.</p>
       <p class="email">Contact email<br><strong>{{ email }}</strong></p>
 
@@ -23,7 +18,7 @@
 
     <aside class="order-summary">
       <h2>Order summary</h2>
-      @for (line of items; track $index) {
+      @for (line of order.items; track $index) {
         <div class="row">
           <span>{{ line.quantity }} &times; {{ line.name }}</span>
           <span>{{ line.quantity * line.unitPrice | currency }}</span>
@@ -31,7 +26,7 @@
       }
       <div class="row total">
         <strong>Total</strong>
-        <strong>{{ total | currency }}</strong>
+        <strong>{{ order.totalPrice | currency }}</strong>
       </div>
       <p>Pay at the counter.</p>
     </aside>
