@@ -7,7 +7,20 @@ import { routes } from './app.routes';
 import { CART_STORAGE_KEY, CartService } from './services/cart.service';
 
 describe('App', () => {
-  beforeEach(() => localStorage.removeItem(CART_STORAGE_KEY));
+  const burger = { itemId: 1, name: 'Double Cheeseburger', price: 9.99, category: 'Burgers',
+    description: 'Two beef patties', imageUrl: null };
+  const fries = { ...burger, itemId: 4, name: 'French Fries', price: 3.50, category: 'Sides' };
+  const shake = { ...burger, itemId: 6, name: 'Strawberry Shake', price: 4.99, category: 'Drinks' };
+  const menu = [burger, fries, shake];
+
+  beforeEach(() => {
+    localStorage.removeItem(CART_STORAGE_KEY);
+    TestBed.configureTestingModule({ providers: [
+      provideRouter(routes), provideHttpClient(), provideHttpClientTesting(),
+    ] });
+  });
+
+  afterEach(() => TestBed.inject(HttpTestingController).verify());
 
   it('lets customers dismiss a saved cart warning without losing restored items', async () => {
     localStorage.setItem(CART_STORAGE_KEY, JSON.stringify([null, {
@@ -15,7 +28,6 @@ describe('App', () => {
         description: null, imageUrl: null },
       quantity: 2,
     }]));
-    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     await TestBed.inject(Router).navigateByUrl('/cart');
@@ -29,24 +41,79 @@ describe('App', () => {
   });
 
   it('shows the home page through the router', async () => {
-    TestBed.configureTestingModule({
-      imports: [App],
-      providers: [provideRouter(routes)],
-    });
 
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     await TestBed.inject(Router).navigateByUrl('/');
+    TestBed.inject(HttpTestingController).expectOne('/api/menu').flush(menu);
     await fixture.whenStable();
     expect(fixture.nativeElement.querySelector('h1')?.textContent).toBe('Order ahead for pickup');
   });
 
-  it('keeps one footer with restaurant details across routes', async () => {
-    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+  it('uses current menu prices for the featured cards, combo and saved cart', async () => {
     const fixture = TestBed.createComponent(App);
     const page: HTMLElement = fixture.nativeElement;
     fixture.detectChanges();
     await TestBed.inject(Router).navigateByUrl('/');
+    fixture.detectChanges();
+    expect(page.textContent).toContain('Loading featured favorites');
+    expect(page.querySelector('.combo')).toBeNull();
+
+    TestBed.inject(HttpTestingController).expectOne('/api/menu').flush([
+      shake, { ...burger, itemId: 12, name: 'Chicken' }, fries,
+      { ...burger, name: 'Classic Burger', price: 11.25, description: 'Fresh off the grill' },
+    ]);
+    await fixture.whenStable();
+
+    const names = Array.from(page.querySelectorAll('article h3'), h => h.textContent);
+    expect(names).toEqual(['Classic Burger', 'French Fries', 'Strawberry Shake']);
+    expect(page.querySelector('article')?.textContent).toContain('Fresh off the grill');
+    expect(page.querySelector('article')?.textContent).toContain('$11.25');
+    const button = page.querySelector<HTMLButtonElement>('.combo button')!;
+    expect(button.textContent).toContain('$19.74');
+    button.click();
+    expect(TestBed.inject(CartService).total()).toBe(19.74);
+    expect(new CartService().total()).toBe(19.74);
+  });
+
+  it('keeps available favorites but hides an incomplete combo', async () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    await TestBed.inject(Router).navigateByUrl('/');
+    TestBed.inject(HttpTestingController).expectOne('/api/menu').flush([burger, shake]);
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelectorAll('article')).toHaveLength(2);
+    expect(fixture.nativeElement.querySelector('.combo')).toBeNull();
+  });
+
+  it('shows an empty message if the menu has no featured items', async () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    await TestBed.inject(Router).navigateByUrl('/');
+    TestBed.inject(HttpTestingController).expectOne('/api/menu').flush([]);
+    await fixture.whenStable();
+    expect(fixture.nativeElement.textContent).toContain('No featured favorites');
+    expect(fixture.nativeElement.querySelector('.combo')).toBeNull();
+  });
+
+  it('shows an error and no ordering controls for unavailable favorites', async () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    await TestBed.inject(Router).navigateByUrl('/');
+    TestBed.inject(HttpTestingController).expectOne('/api/menu')
+      .flush(null, { status: 503, statusText: 'Unavailable' });
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent)
+      .toContain("couldn't load featured favorites");
+    expect(fixture.nativeElement.querySelector('article, .combo')).toBeNull();
+  });
+
+  it('keeps one footer with restaurant details across routes', async () => {
+    const fixture = TestBed.createComponent(App);
+    const page: HTMLElement = fixture.nativeElement;
+    fixture.detectChanges();
+    await TestBed.inject(Router).navigateByUrl('/');
+    TestBed.inject(HttpTestingController).expectOne('/api/menu').flush(menu);
     await fixture.whenStable();
     expect(page.querySelector('footer .details')?.textContent).toContain('Opening hours');
     expect(page.querySelector('footer .details a[href^="tel:"]')).not.toBeNull();
@@ -63,11 +130,11 @@ describe('App', () => {
   });
 
   it('adds the combo at menu prices and keeps existing quantities after refresh', async () => {
-    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
     const fixture = TestBed.createComponent(App);
     const page: HTMLElement = fixture.nativeElement;
     fixture.detectChanges();
     await TestBed.inject(Router).navigateByUrl('/');
+    TestBed.inject(HttpTestingController).expectOne('/api/menu').flush(menu);
     await fixture.whenStable();
     page.querySelector<HTMLButtonElement>('[aria-label="Add French Fries to cart"]')!.click();
     const button = page.querySelector<HTMLButtonElement>('.combo button')!;
@@ -83,9 +150,6 @@ describe('App', () => {
   });
 
   it('carries featured items and cart edits through guest checkout without signing in', async () => {
-    TestBed.configureTestingModule({ providers: [
-      provideRouter(routes), provideHttpClient(), provideHttpClientTesting(),
-    ] });
     const http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(App);
     const router = TestBed.inject(Router);
@@ -97,6 +161,7 @@ describe('App', () => {
 
     fixture.detectChanges();
     await router.navigateByUrl('/');
+    TestBed.inject(HttpTestingController).expectOne('/api/menu').flush(menu);
     await fixture.whenStable();
     await click('[aria-label="Add Double Cheeseburger to cart"]');
     await click('[aria-label="Add French Fries to cart"]');
@@ -126,7 +191,6 @@ describe('App', () => {
       totalPrice: 7, items: [{ name: 'French Fries', unitPrice: 3.5, quantity: 2 }],
     }, { status: 201, statusText: 'Created' });
     await fixture.whenStable();
-    http.verify();
 
     expect(router.url).toBe('/order-confirmation');
     expect(page.textContent).toContain('guest@example.com');
@@ -139,7 +203,6 @@ describe('App', () => {
   });
 
   it('clears the cart and restores the saved items from the Undo popup', async () => {
-    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
     const fixture = TestBed.createComponent(App);
     const cart = TestBed.inject(CartService);
     const page: HTMLElement = fixture.nativeElement;
@@ -169,11 +232,11 @@ describe('App', () => {
   });
 
   it('updates one cart confirmation and hides it when leaving the page', async () => {
-    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
     const fixture = TestBed.createComponent(App);
     const router = TestBed.inject(Router);
     fixture.detectChanges();
     await router.navigateByUrl('/');
+    TestBed.inject(HttpTestingController).expectOne('/api/menu').flush(menu);
     await fixture.whenStable();
 
     const page: HTMLElement = fixture.nativeElement;
