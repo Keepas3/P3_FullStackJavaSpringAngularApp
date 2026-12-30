@@ -25,7 +25,7 @@ export class Account{
     protected readonly form = new FormGroup({
         name: new FormControl('', {
             nonNullable: true, 
-            validators: [Validators.required, Validators.pattern(/\s/), Validators.maxLength(100)], 
+            validators: [Validators.required, Validators.pattern(/\S/), Validators.maxLength(100)], 
         }), 
         email: new FormControl('', {
             nonNullable: true, 

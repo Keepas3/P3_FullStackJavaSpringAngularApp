@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
 import { routes } from './app.routes';
+import { AccountService } from './services/account.service';
 import { CART_STORAGE_KEY, CartService } from './services/cart.service';
 
 describe('App', () => {
@@ -20,8 +21,35 @@ describe('App', () => {
     ] });
   });
 
-  afterEach(() => TestBed.inject(HttpTestingController).verify());
+  // afterEach(() => TestBed.inject(HttpTestingController).verify());
+  afterEach(() => {
+    const http = TestBed.inject(HttpTestingController); 
+    // the navigation bar checks who is signed in whenever the app loads
+    http.match('/api/account'); 
+    http.verify(); 
+  }); 
 
+ it('shows Sign in or Account to match the session', async () => {
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(App);
+    const link = () => fixture.nativeElement.querySelector('.user-link').textContent.trim();
+    fixture.detectChanges();
+    http.expectOne('/api/account').flush(null, { status: 401, statusText: 'Unauthorized' });
+    await fixture.whenStable();
+    expect(link()).toBe('Sign in');
+
+    const accounts = TestBed.inject(AccountService);
+    accounts.signIn('alex@example.com', 'test password').subscribe();
+    http.expectOne('/api/login').flush({ name: 'Alex Rivera', email: 'alex@example.com' });
+    await fixture.whenStable();
+    expect(link()).toBe('Account');
+
+    accounts.signOut().subscribe();
+    http.expectOne('/api/logout').flush(null);
+    await fixture.whenStable();
+    expect(link()).toBe('Sign in');
+  });
+  
   it('lets customers dismiss a saved cart warning without losing restored items', async () => {
     localStorage.setItem(CART_STORAGE_KEY, JSON.stringify([null, {
       item: { itemId: 4, name: 'Fries', price: 3.5, category: 'Sides',
