@@ -123,7 +123,7 @@ describe('Checkout', () => {
     expect(new CartService().itemCount()).toBe(1);
   });
 
-  it('previews account checkout from the cart without asking for an email', async () => {
+  it('submits account checkout from the cart without asking for an email', async () => {
     const cart = TestBed.inject(CartService);
     cart.addItem({
       itemId: 4, name: 'Fries', price: 3.5, category: 'Sides',
@@ -136,19 +136,28 @@ describe('Checkout', () => {
     fixture.detectChanges();
 
     const page = fixture.routeNativeElement!;
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/account').flush({ name: 'Alex Morgan', email: 'alex@example.com' });
+    fixture.detectChanges();
     expect(page.textContent).toContain('Alex Morgan');
     expect(page.textContent).toContain('alex@example.com');
     expect(page.querySelector('input')).toBeNull();
     expect(page.querySelector('.total')?.textContent).toContain('$7.00');
 
     page.querySelector('button')!.click();
+    const request = http.expectOne('/api/orders');
+    expect(request.request.body).toEqual({ items: [{ itemId: 4, quantity: 2 }] });
+    expect(cart.itemCount()).toBe(2);
+    request.flush({ orderId: 45, status: 'Pending', estimatedPickupTime: '2026-12-30T15:00:00Z',
+      totalPrice: 7, items: [{ name: 'Fries', quantity: 2, unitPrice: 3.5 }] }, { status: 201, statusText: 'Created' });
     await fixture.fixture.whenStable();
     fixture.detectChanges();
     expect(TestBed.inject(Router).url).toBe('/order-confirmation');
+    expect(fixture.routeNativeElement?.textContent).toContain('Order #45');
     expect(fixture.routeNativeElement?.textContent).toContain('alex@example.com');
     expect(fixture.routeNativeElement?.textContent).toContain('$7.00');
-    expect(cart.itemCount()).toBe(2);
-    expect(new CartService().itemCount()).toBe(2);
+    expect(cart.itemCount()).toBe(0);
+    expect(new CartService().itemCount()).toBe(0);
   });
 
   it('leaves the cart intact when confirmation is opened directly', async () => {

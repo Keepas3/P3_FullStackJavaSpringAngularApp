@@ -20,10 +20,18 @@ export class OrderService {
   private readonly menu = inject(MenuService);
 
   placeGuestOrder(email: string, cart: readonly CartItem[]) {
+    return this.submit('/api/orders/guest', cart, { email });
+  }
+
+  placeOrder(cart: readonly CartItem[]) {
+    return this.submit('/api/orders', cart, {});
+  }
+
+  private submit(url: string, cart: readonly CartItem[], contact: { email?: string }) {
     const items = cart.map(line => ({ itemId: line.item.itemId, quantity: line.quantity }));
     // A customer can reach checkout from Home without first visiting Menu.
     // Spring sets the XSRF cookie on a GET and Angular sends it with the POST.
-    const submit = () => this.http.post<OrderResponse>('/api/orders/guest', { email, items });
+    const submit = () => this.http.post<OrderResponse>(url, { ...contact, items });
     return this.xsrf.getToken() ? submit() : this.menu.getMenu().pipe(switchMap(submit));
   }
 

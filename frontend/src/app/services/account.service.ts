@@ -11,6 +11,10 @@ export interface Account {
 export class AccountService {
     private readonly http = inject(HttpClient); 
 
+    signIn(email: string, password: string): Observable<Account> {
+        return this.http.post<Account>('/api/login', { email, password });
+    }
+
     getAccount(): Observable<Account> {
         return this.http.get<Account>('/api/account'); 
     }

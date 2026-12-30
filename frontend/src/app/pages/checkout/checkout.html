@@ -1,13 +1,28 @@
 <main class="checkout-page">
-  <h1>{{ customer ? 'Account checkout' : 'Guest checkout' }}</h1>
+  <h1>{{ account ? 'Account checkout' : 'Guest checkout' }}</h1>
   @if (cart.itemCount() === 0) {
     <p>Your cart is empty. Add an item before checking out.</p>
     <a routerLink="/">Browse featured items</a>
+  } @else if (checking()) {
+    <p role="status">Loading your account...</p>
+  } @else if (account && !customer()) {
+    <form class="checkout" (submit)="signIn($event, loginEmail.value, password.value)">
+      <section>
+        <h2>Sign in to review your order</h2>
+        <label for="login-email">Email address</label>
+        <input #loginEmail id="login-email" type="email" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input #password id="password" type="password" autocomplete="current-password" required>
+        @if (error()) { <p role="alert" class="error">{{ error() }}</p> }
+        <button class="btn-primary" type="submit" [disabled]="submitting()">Sign in</button>
+        <a routerLink="/guest-checkout">Continue as guest</a>
+      </section>
+    </form>
   } @else {
-    <p>{{ customer ? 'Preview with a sample account.' : 'No account needed.' }}</p>
+    @if (!account) { <p>No account needed.</p> }
     <form class="checkout" novalidate (submit)="placeOrder($event)">
       <section>
-        @if (customer) {
+        @if (customer(); as customer) {
           <h2>Pickup for</h2>
           <p><strong>{{ customer.name }}</strong></p>
           <p>{{ customer.email }}</p>
@@ -45,11 +60,8 @@
         </div>
         <p>Pay at pickup.</p>
         <button class="btn-primary" type="submit" [disabled]="submitting()">
-          {{ customer ? 'Preview order' : submitting() ? 'Placing order…' : 'Place order' }}
+          {{ submitting() ? 'Placing order…' : 'Place order' }}
         </button>
-        @if (customer) {
-          <p role="status">Preview only. No order will be placed.</p>
-        }
         @if (error()) {
           <p role="alert" class="error">{{ error() }}</p>
         }
