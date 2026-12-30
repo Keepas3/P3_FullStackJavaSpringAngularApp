@@ -28,6 +28,9 @@ export class OrderService {
   }
 
   // this is only for signed-in customers, the session cookie says who is asking
+  getHistory(): Observable<OrderResponse[]> {
+    return this.http.get<OrderResponse[]>('/api/orders');
+  }
   getOrder(orderId: string): Observable<OrderResponse> {
     return this.http.get<OrderResponse>(`/api/orders/${encodeURIComponent(orderId)}`);
   }

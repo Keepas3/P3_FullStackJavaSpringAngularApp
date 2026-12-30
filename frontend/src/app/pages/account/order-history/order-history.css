@@ -1,0 +1,35 @@
+:host { display: grid; gap: 24px; min-width: 0; }
+section { display: grid; gap: 16px; }
+
+.card {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding: var(--panel-padding);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  font-size: 20px;
+}
+
+.heading h3 { font-size: 20px; }
+main p.items, .items { color: var(--text); overflow-wrap: anywhere; }
+.btn-primary { margin-top: 4px; padding-inline: 38px; }
+
+.past {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 12px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--divider);
+  text-decoration: none;
+}
+
+.past:first-child { padding-top: 6px; }
+.status { color: var(--muted); font-weight: 400; }

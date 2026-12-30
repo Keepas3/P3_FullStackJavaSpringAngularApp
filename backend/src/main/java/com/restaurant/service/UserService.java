@@ -30,6 +30,13 @@ public class UserService {
                               @NotBlank @Size(max = 100) String name,
                               @NotBlank @Email @Size(max = 254) String email) {
         User user = getUser(userId);
+        String cleanEmail = email.strip(); 
+        boolean taken = userRepository.findByEmail(cleanEmail)
+               .filter(other -> !other.getUserId().equals(userId))
+               .isPresent();
+        if (taken) {
+            throw new IllegalStateException("That email is already in use"); 
+        }
         user.setName(name.strip());
         user.setEmail(email);
         return userRepository.save(user);

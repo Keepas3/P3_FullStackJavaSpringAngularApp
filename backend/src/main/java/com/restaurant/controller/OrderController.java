@@ -1,6 +1,7 @@
 package com.restaurant.controller;
 
 import java.security.Principal;
+import java.util.List;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -25,5 +26,14 @@ public class OrderController {
     public OrderResponse getOrder(@PathVariable Long orderId, Principal principal) {
         Long userId = Long.valueOf(principal.getName()); 
         return OrderResponse.from(orderService.getOrder(userId, orderId)); 
+    }
+
+    // Login stores the user ID as the principal name, so a customer only sees their own orders.
+    @GetMapping
+    public List<OrderResponse> getHistory(Principal principal) {
+        Long userId = Long.valueOf(principal.getName());
+        return orderService.getOrderHistory(userId).stream()
+                .map(OrderResponse::from)
+                .toList();
     }
 }
