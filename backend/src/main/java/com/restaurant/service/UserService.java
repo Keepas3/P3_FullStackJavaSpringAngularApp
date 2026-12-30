@@ -38,7 +38,7 @@ public class UserService {
             throw new IllegalStateException("That email is already in use"); 
         }
         user.setName(name.strip());
-        user.setEmail(email);
+        user.setEmail(cleanEmail);
         return userRepository.save(user);
     }
 }
