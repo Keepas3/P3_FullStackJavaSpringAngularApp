@@ -1,0 +1,48 @@
+@if (problem() === 'signed-out') {
+  <p>Sign in to see your orders.</p>
+  <a routerLink="/login">Sign in</a>
+} @else if (problem() === 'unavailable') {
+  <p role="alert">We could not load your orders. Refresh the page to try again.</p>
+} @else if (orders() === null) {
+  <p role="status">Loading your orders...</p>
+} @else {
+  <section>
+    <h2>{{ current().length > 1 ? 'Current orders' : 'Current order' }}</h2>
+    @for (order of current(); track order.orderId) {
+      <article class="card">
+        <div class="heading">
+          <h3>Order #{{ order.orderId }}</h3>
+          <strong>{{ order.totalPrice | currency }}</strong>
+        </div>
+        <p class="items">{{ summary(order) }}</p>
+        <p>
+          {{ order.status }} / Pickup
+          @if (isToday(order.estimatedPickupTime)) {
+            today at {{ order.estimatedPickupTime | date: 'h:mm a' }}
+          } @else {
+            {{ order.estimatedPickupTime | date: "MMM d 'at' h:mm a" }}
+          }
+        </p>
+        <a class="btn-primary" [routerLink]="['/orders', order.orderId]">Track order</a>
+      </article>
+    } @empty {
+      <p>You have no current orders.</p>
+      <a routerLink="/menu">Browse the menu</a>
+    }
+  </section>
+
+  <section>
+    <h2>Previous orders</h2>
+    <div class="list">
+      @for (order of previous(); track order.orderId) {
+        <a class="past" [routerLink]="['/orders', order.orderId]">
+          <span>#{{ order.orderId }} / {{ order.orderDate | date: 'MMM d' }}</span>
+          <span class="status">{{ order.status }}</span>
+          <span>{{ order.totalPrice | currency }}</span>
+        </a>
+      } @empty {
+        <p>No previous orders yet.</p>
+      }
+    </div>
+  </section>
+}
