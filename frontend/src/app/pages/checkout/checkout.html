@@ -6,20 +6,40 @@
   } @else if (checking()) {
     <p role="status">Loading your account...</p>
   } @else if (account && !customer()) {
-    <form class="checkout" (submit)="signIn($event, loginEmail.value, password.value)">
+    <form class="checkout" novalidate (submit)="signIn($event)">
       <section>
         <h2>Sign in to review your order</h2>
         <label for="login-email">Email address</label>
-        <input #loginEmail id="login-email" type="email" autocomplete="username" required>
+        <input id="login-email" type="email" autocomplete="username" required
+               [formControl]="email" [readOnly]="submitting()"
+               [attr.aria-invalid]="email.touched && email.invalid" aria-describedby="login-email-help">
+        <p id="login-email-help" class="error" aria-live="polite">
+          @if (email.touched && email.invalid) {
+            {{ emailError }}
+          }
+        </p>
         <label for="password">Password</label>
-        <input #password id="password" type="password" autocomplete="current-password" required>
+        <input id="password" type="password" autocomplete="current-password" required
+               [formControl]="password" [readOnly]="submitting()"
+               [attr.aria-invalid]="password.touched && password.invalid" aria-describedby="password-help">
+        <p id="password-help" class="error" aria-live="polite">
+          @if (password.touched && password.invalid) {
+            {{ password.hasError('maxlength') ? 'Use 72 characters or fewer.' : 'Enter your password.' }}
+          }
+        </p>
         @if (error()) { <p role="alert" class="error">{{ error() }}</p> }
-        <button class="btn-primary" type="submit" [disabled]="submitting()">Sign in</button>
+        <button class="btn-primary" type="submit" [disabled]="submitting()">
+          {{ submitting() ? 'Signing in…' : 'Sign in' }}
+        </button>
         <a routerLink="/guest-checkout">Continue as guest</a>
       </section>
     </form>
   } @else {
-    @if (!account) { <p>No account needed.</p> }
+    @if (signedInHere()) {
+      <p role="status">Signed in. Review your order before placing it.</p>
+    } @else if (!account) {
+      <p>No account needed.</p>
+    }
     <form class="checkout" novalidate (submit)="placeOrder($event)">
       <section>
         @if (customer(); as customer) {
@@ -35,7 +55,7 @@
                  aria-describedby="email-help">
           <p id="email-help" aria-live="polite">
             @if (email.touched && email.invalid) {
-              <span class="error">{{ email.hasError('required') ? 'Enter your email address.' : 'Enter a valid email address, like alex@example.com.' }}</span>
+              <span class="error">{{ emailError }}</span>
             } @else {
               We’ll show your order number on the next page.
             }
@@ -53,13 +73,16 @@
             <span>{{ line.quantity }} &times; {{ line.item.name }}</span>
             <span>{{ line.quantity * line.item.price | currency }}</span>
           </div>
+          @if (line.quantity > 99) {
+            <p class="error" role="alert">Reduce {{ line.item.name }} to 99 or fewer in your cart.</p>
+          }
         }
         <div class="row total">
           <strong>Total</strong>
           <strong>{{ cart.total() | currency }}</strong>
         </div>
         <p>Pay at pickup.</p>
-        <button class="btn-primary" type="submit" [disabled]="submitting()">
+        <button class="btn-primary" type="submit" [disabled]="submitting() || overLimit()">
           {{ submitting() ? 'Placing order…' : 'Place order' }}
         </button>
         @if (error()) {

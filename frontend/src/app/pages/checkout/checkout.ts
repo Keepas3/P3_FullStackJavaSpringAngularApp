@@ -1,5 +1,5 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Account, AccountService } from '../../services/account.service';
@@ -23,6 +23,17 @@ export class Checkout {
   protected readonly customer = signal<Account | null>(null);
   protected readonly checking = signal(false);
 
+  protected readonly signedInHere = signal(false);
+  protected readonly overLimit = computed(() => this.cart.items().some(line => line.quantity > 99));
+  protected readonly email = new FormControl('', {
+    nonNullable: true,
+    validators: [Validators.required, Validators.email, Validators.maxLength(254)],
+  });
+  protected readonly password = new FormControl('', {
+    nonNullable: true,
+    validators: [Validators.required, Validators.pattern(/\S/), Validators.maxLength(72)],
+  });
+
   constructor() {
     if (this.account && this.cart.itemCount()) {
       this.checking.set(true);
@@ -39,13 +50,25 @@ export class Checkout {
     }
   }
 
-  protected signIn(event: Event, email: string, password: string): void {
+  protected get emailError(): string {
+    if (this.email.hasError('required')) return 'Enter your email address.';
+    if (this.email.hasError('maxlength')) return 'Use 254 characters or fewer.';
+    return 'Enter a valid email address, like alex@example.com.';
+  }
+
+  protected signIn(event: Event): void {
     event.preventDefault();
     if (this.submitting()) return;
-    this.submitting.set(true);
     this.error.set('');
-    this.accounts.signIn(email, password).subscribe({
+    this.email.markAsTouched();
+    this.password.markAsTouched();
+    if (this.email.invalid || this.password.invalid) return;
+
+    this.submitting.set(true);
+    this.accounts.signIn(this.email.value, this.password.value).subscribe({
       next: user => {
+        this.password.reset();
+        this.signedInHere.set(true);
         this.customer.set(user);
         this.submitting.set(false);
       },
@@ -56,14 +79,9 @@ export class Checkout {
     });
   }
 
-  protected readonly email = new FormControl('', {
-    nonNullable: true,
-    validators: [Validators.required, Validators.email],
-  });
-
   protected placeOrder(event: Event): void {
     event.preventDefault();
-    if (!this.cart.itemCount() || this.submitting()) return;
+    if (!this.cart.itemCount() || this.overLimit() || this.submitting()) return;
     const customer = this.customer();
     this.error.set('');
     if (this.account && !customer) return;
@@ -72,6 +90,7 @@ export class Checkout {
       if (this.email.invalid) return;
     }
     const email = customer?.email ?? this.email.value;
+    this.signedInHere.set(false);
     const submittedItems = this.cart.items();
     this.submitting.set(true);
     const request = this.account
