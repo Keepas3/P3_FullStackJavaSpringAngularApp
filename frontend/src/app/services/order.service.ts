@@ -4,6 +4,13 @@ import { switchMap, Observable } from 'rxjs';
 import { CartItem } from './cart.service';
 import { MenuService } from './menu.service';
 
+export interface OrderActivity {
+  eventId: string;
+  orderId: number;
+  type: 'ORDER_CREATED' | 'ORDER_UPDATED' | 'ORDER_CANCELLED';
+  occurredAt: string;
+}
+
 export interface OrderResponse {
   orderId: number;
   orderDate: string;
@@ -55,6 +62,11 @@ export class OrderService {
   
   cancelGuestOrder(token: string) {
     return this.http.delete<void>(`/api/orders/track/${encodeURIComponent(token)}`);
+  }
+
+  getActivity(orderId: number, token: string | null): Observable<OrderActivity[]> {
+    const path = token === null ? orderId : `track/${encodeURIComponent(token)}`;
+    return this.http.get<OrderActivity[]>(`/api/orders/${path}/activity`);
   }
 
   trackGuestOrder(token: string): Observable<OrderResponse> {
