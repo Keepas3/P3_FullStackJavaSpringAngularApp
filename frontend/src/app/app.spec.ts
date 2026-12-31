@@ -146,10 +146,10 @@ describe('App', () => {
     await fixture.whenStable();
     expect(page.querySelector('footer .details')?.textContent).toContain('Opening hours');
     const footer = page.querySelector('footer')!;
-    expect(footer.textContent).toContain('000 Pickle Parade');
-    expect(footer.textContent).toContain('Fryville, ZZ 00000');
+    expect(footer.textContent).toContain('128 Willow Avenue');
+    expect(footer.textContent).toContain('Westhaven, CA 90924');
     expect(footer.textContent).toContain('hello@restaurant.invalid');
-    expect(footer.querySelectorAll('address')[1].textContent.trim()).toMatch(/^00000\s/);
+    expect(footer.querySelectorAll('address')[1].textContent.trim()).toContain('(310) 555-0148');
     expect(footer.querySelector('a[href^="tel:"], a[href^="mailto:"]')).toBeNull();
     expect(footer.querySelector('nav, button')).toBeNull();
     page.querySelector<HTMLButtonElement>('.cart-link')!.click();
