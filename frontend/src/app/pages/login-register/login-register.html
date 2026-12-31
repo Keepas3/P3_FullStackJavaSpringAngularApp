@@ -26,33 +26,36 @@
         </div>
   
         @if (mode() === 'login') {
-          <form>
+          <form [formGroup] = "loginForm" (ngSubmit) = "signIn()">
             <label>
               Email address
-              <input type="email" name="email" autocomplete="email" placeholder="monica@example.com" />
+              <input type="email" formControlName="email" name="email" autocomplete="email" placeholder="monica@example.com" />
             </label>
             <label>
               Password
-              <input type="password" name="password" autocomplete="current-password" />
+              <input type="password" formControlName="password" name="password" autocomplete="current-password" />
             </label>
-            <button class="primary" type="submit">Sign in and continue</button>
+            <button class="primary" type="submit" [disabled]="submitting()">Sign in and continue</button>
           </form>
         } @else {
-          <form>
+          <form [formGroup] = "registerForm" (ngSubmit)= "createAccount()">
             <label>
               Pickup name
-              <input type="text" name="name" autocomplete="name" placeholder="Monica Geller" />
+              <input type="text" formControlName="name" name="name" autocomplete="name" placeholder="Monica Geller" />
             </label>
             <label>
               Email address
-              <input type="email" name="email" autocomplete="email" placeholder="monica@example.com" />
+              <input type="email" formControlName="email" name="email" autocomplete="email" placeholder="monica@example.com" />
             </label>
             <label>
               Password
-              <input type="password" name="password" autocomplete="new-password" />
+              <input type="password" formControlName="password" name="password" autocomplete="new-password" />
             </label>
-            <button class="primary" type="submit">Create account and continue</button>
+            <button class="primary" type="submit" [disabled]="submitting()">Create account and continue</button>
           </form>
+        }
+        @if (error()) {
+          <p class="error" role="alert">{{ error() }}</p>
         }
       </section>
   

@@ -110,6 +110,10 @@ main {
     color: inherit;
   }
   
+  .error {
+    color: var(--error);
+  }
+  
   @media (max-width: 900px) {
     .layout {
       grid-template-columns: 1fr;
