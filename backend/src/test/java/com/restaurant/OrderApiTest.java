@@ -77,7 +77,8 @@ class OrderApiTest {
     void invalidQuantitiesReturnBadRequest(int quantity) throws Exception {
         api.perform(post("/api/orders").with(user(customerId.toString())).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content(cart(quantity)))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors['items[0].quantity']").isNotEmpty());
     }
 
     @Test
@@ -87,7 +88,31 @@ class OrderApiTest {
                         .content("""
                             {"email":"invalid","items":[{"itemId":%d,"quantity":1}]}
                             """.formatted(item.getItemId())))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.email").isNotEmpty());
+    }
+
+    @Test
+    void malformedJsonReturnsAReadableError() throws Exception {
+        api.perform(post("/api/orders/guest").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").value("Send a valid JSON request with the expected field types."));
+    }
+
+    @Test
+    void nonNumericOrderIdReturnsBadRequest() throws Exception {
+        api.perform(get("/api/orders/abc").with(user(customerId.toString())))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("The order ID must be a whole number."));
+    }
+
+    @Test
+    void orderSubmissionWithoutCsrfTokenIsForbidden() throws Exception {
+        api.perform(post("/api/orders").with(user(customerId.toString()))
+                        .contentType(MediaType.APPLICATION_JSON).content(cart(1)))
+                .andExpect(status().isForbidden());
     }
 
     @Test
