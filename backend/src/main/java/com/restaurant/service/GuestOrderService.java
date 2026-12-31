@@ -1,5 +1,7 @@
 package com.restaurant.service;
 
+import com.restaurant.event.OrderEvent;
+
 import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -81,6 +83,7 @@ public class GuestOrderService {
 
       events.publishEvent(new OrderPlaced(order.getGuestEmail(), order.getOrderId(),
               order.getTotalPrice(), order.getEstimatedPickupTime(), "/track/" + token));
+      events.publishEvent(OrderEvent.create(order.getOrderId(), OrderEvent.Type.ORDER_CREATED));
       return OrderResponse.from(order);
     }
 

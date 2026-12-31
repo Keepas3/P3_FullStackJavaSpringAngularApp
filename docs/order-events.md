@@ -11,11 +11,19 @@ docker compose up -d --build --wait
 docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --describe --topic order-events
 ```
 
-Look for one partition and a replication factor of one. The topic starts empty. Issues #79 and #80 will add publishing and consumption. Checkout and emails still work independently of Kafka.
+Look for one partition and a replication factor of one. To watch the producer and consumer, run this in Git Bash.
+
+```bash
+docker compose logs -f backend | grep --line-buffered -E 'Published ORDER_|Consumed ORDER_'
+```
+
+Place an order at [the restaurant](http://localhost:4300). Look for `Published ORDER_CREATED` and `Consumed ORDER_CREATED` with the same event ID. Sign in and edit or cancel a pending order to see the other actions. Press Ctrl+C to stop watching.
+
+The consumer group is `order-activity`. It logs changes for now. Activity history and notifications are planned. Publishing is best effort. If the backend stops before sending or Kafka retries run out, the order stays saved but the event can be missed.
 
 ## Message format
 
-Each message will use the order number as a string key, such as `"42"`. The JSON value describes one change.
+Each message uses the order number as a string key, such as `"42"`. The JSON value describes one change.
 
 ```json
 {

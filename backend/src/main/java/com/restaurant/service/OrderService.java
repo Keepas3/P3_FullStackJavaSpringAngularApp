@@ -1,5 +1,7 @@
 package com.restaurant.service;
 
+import com.restaurant.event.OrderEvent;
+
 import com.restaurant.dto.OrderRequest;
 import com.restaurant.model.OrderItem;
 import com.restaurant.repository.OrderItemRepository;
@@ -85,6 +87,7 @@ public class OrderService {
         Order saved = saveItems(order, request);
         events.publishEvent(new OrderPlaced(saved.getUser().getEmail(), saved.getOrderId(),
                 saved.getTotalPrice(), saved.getEstimatedPickupTime(), "/orders/" + saved.getOrderId()));
+        events.publishEvent(OrderEvent.create(saved.getOrderId(), OrderEvent.Type.ORDER_CREATED));
         return saved;
     }
 
@@ -94,7 +97,9 @@ public class OrderService {
         lines.deleteAll(order.getItems());
         lines.flush();
         order.getItems().clear();
-        return saveItems(order, request);
+        saveItems(order, request);
+        events.publishEvent(OrderEvent.create(orderId, OrderEvent.Type.ORDER_UPDATED));
+        return order;
     }
 
     private Order saveItems(Order order, OrderRequest request) {
@@ -129,5 +134,6 @@ public class OrderService {
     @Transactional
     public void cancelOrder(Long userId, Long orderId) {
         pendingOrder(userId, orderId).setStatus("Cancelled");
+        events.publishEvent(OrderEvent.create(orderId, OrderEvent.Type.ORDER_CANCELLED));
     }
 }

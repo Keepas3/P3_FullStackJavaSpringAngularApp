@@ -60,25 +60,24 @@ The manual setup works without Docker or Kafka. Use JDK 21, PostgreSQL, Node.js 
 
 ## Kafka order events
 
-**Running today.** Docker Compose starts Kafka, and Spring Boot creates a topic called `order-events`. The app saves orders in PostgreSQL and sends confirmation emails through Spring. Placing an order doesn't publish a Kafka message yet.
+With Docker Compose, Spring Boot saves each order change in PostgreSQL first. After the transaction commits, a background producer sends the change to the `order-events` topic. A separate consumer reads the message and logs the action and order number. Checkout and confirmation emails work independently of Kafka.
 
-**Planned next.** After Spring Boot saves an order, a producer will send a message to Kafka. A consumer will read that message in the background so customers can see recent changes and notifications without waiting for those updates at checkout.
-
-Solid arrows show the current checkout flow. Dashed arrows show the planned order events.
+Solid arrows show what works today. Dashed arrows show planned features.
 
 ```mermaid
 flowchart TD
     Customer[Customer places an order] --> UI[Angular frontend]
     UI --> API[Spring Boot API]
     API -->|Saves order| DB[(PostgreSQL)]
-    API -. After the save succeeds .-> Producer[Kafka producer]
-    Producer -.-> Topic[Kafka topic: order-events]
-    Topic -.-> Consumer[Kafka consumer]
+    API -->|After commit| Producer[Kafka producer]
+    Producer --> Topic[Kafka topic: order-events]
+    Topic --> Consumer[Kafka consumer]
+    Consumer --> Logs[Backend logs]
     Consumer -.-> History[Activity history]
     Consumer -.-> Notifications[In-app notifications]
 ```
 
-For example, if a customer adds fries to order #42, the producer will send an `ORDER_UPDATED` event for that order. The message will include the event ID, order ID, action and time. Email addresses and private tracking links stay out of Kafka.
+For example, if a customer adds fries to order #42, the producer sends an `ORDER_UPDATED` event for that order. The message includes the event ID, order ID, action and time. Email addresses and private tracking links stay out of Kafka.
 
 See the [order event guide](docs/order-events.md) for the topic check, sample JSON and all three event types.
 
