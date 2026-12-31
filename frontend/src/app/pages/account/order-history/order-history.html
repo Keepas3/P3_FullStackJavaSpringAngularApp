@@ -6,6 +6,9 @@
 } @else if (orders() === null) {
   <p role="status">Loading your orders...</p>
 } @else {
+  @if (message()) {
+    <p role="status">{{ message() }}</p>
+  }
   <section>
     <h2>{{ current().length > 1 ? 'Current orders' : 'Current order' }}</h2>
     @for (order of current(); track order.orderId) {
@@ -27,8 +30,26 @@
           <a class="btn-primary" [routerLink]="['/orders', order.orderId]">Track order</a>
           @if (order.status === 'Pending') {
             <a class="btn-secondary" [routerLink]="['/orders', order.orderId, 'edit']">Edit order</a>
+            <button type="button" class="link" [disabled]="cancelling()"
+                    (click)="askToCancel(order.orderId)">Cancel order</button>
           }
         </div>
+        @if (confirming() === order.orderId && order.status === 'Pending') {
+          <div class="confirm" role="group" aria-label="Confirm cancellation">
+            <p>Cancel order #{{ order.orderId }}? This cannot be undone.</p>
+            <div class="actions">
+              <button type="button" class="btn-secondary danger" [disabled]="cancelling()"
+                      (click)="cancel(order.orderId)">
+                {{ cancelling() ? 'Cancelling...' : 'Yes, cancel order' }}
+              </button>
+              <button type="button" class="link" [disabled]="cancelling()"
+                      (click)="askToCancel(null)">Keep order</button>
+            </div>
+            @if (error()) {
+              <p class="error" role="alert">{{ error() }}</p>
+            }
+          </div>
+        }
       </article>
     } @empty {
       <p>You have no current orders.</p>

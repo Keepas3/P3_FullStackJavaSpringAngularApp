@@ -40,6 +40,11 @@ export class OrderService {
     return this.http.put<OrderResponse>(`/api/orders/${orderId}`, { items }); 
   }
 
+  // the server only cancels pending orders and keeps them in history
+  cancelOrder(orderId: number) {
+    return this.http.delete<void>(`/api/orders/${orderId}`);
+  } 
+  
   // this is only for signed-in customers, the session cookie says who is asking
   getHistory(): Observable<OrderResponse[]> {
     return this.http.get<OrderResponse[]>('/api/orders');
