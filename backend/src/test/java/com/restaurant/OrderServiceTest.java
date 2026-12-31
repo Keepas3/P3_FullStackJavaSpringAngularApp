@@ -2,6 +2,11 @@ package com.restaurant;
 
 import com.restaurant.dto.GuestOrderRequest.Item;
 import com.restaurant.dto.OrderRequest;
+import com.restaurant.dto.GuestOrderRequest;
+import com.restaurant.event.OrderEvent;
+import com.restaurant.service.GuestOrderService;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 import com.restaurant.model.MenuItem;
 import com.restaurant.model.Order;
 import com.restaurant.model.User;
@@ -23,11 +28,30 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
+@RecordApplicationEvents
 @Transactional
 class OrderServiceTest {
     @Autowired private OrderService orders;
     @Autowired private UserRepository users;
     @Autowired private MenuItemRepository menu;
+
+    @Autowired private ApplicationEvents events;
+    @Autowired private GuestOrderService guests;
+
+    @Test
+    void eachSuccessfulOrderChangeRaisesOneEvent() {
+        var guest = guests.placeOrder(new GuestOrderRequest("visitor@example.com", request(1).items()));
+        Long id = orders.placeOrder(customerId, request(1)).getOrderId();
+        orders.editOrder(customerId, id, request(2));
+        orders.cancelOrder(customerId, id);
+        assertThrows(IllegalStateException.class, () -> orders.cancelOrder(customerId, id));
+
+        assertEquals(List.of(guest.orderId(), id, id, id),
+                events.stream(OrderEvent.class).map(OrderEvent::orderId).toList());
+        assertEquals(List.of(OrderEvent.Type.ORDER_CREATED, OrderEvent.Type.ORDER_CREATED,
+                        OrderEvent.Type.ORDER_UPDATED, OrderEvent.Type.ORDER_CANCELLED),
+                events.stream(OrderEvent.class).map(OrderEvent::type).toList());
+    }
 
     private Long customerId;
     private Long itemId;
