@@ -70,6 +70,14 @@
     <p>Check the order number, or sign in with the account that placed it.</p>
     <a routerLink="/">Back to home</a>
   }
+  @else if (problem() === 'invalid-link') {
+    <h1>This tracking link is not valid</h1>
+    <p>Open the link in your confirmation email again.</p>
+    <a routerLink="/">Back to home</a>
+  }
+  @else if (problem() === 'unavailable') {
+    <p role="alert">We could not load your order. Trying again shortly.</p>
+  }
   @else {
     <p role="status">Loading your order...</p>
   }
