@@ -49,6 +49,8 @@ With Docker, use the [app](http://localhost:4300) and [inbox](http://localhost:8
 4. Check the order number, total and estimated pickup time on the confirmation page. The cart count should return to zero.
 5. Open the matching Mailpit inbox and find **Order #… confirmed** for that order number. Open the tracking link in a private browser window. It should show the same order, items and total without asking you to sign in.
 
+6. While the order is pending, choose **Cancel order**, then **Keep order**. Confirm it stays pending. Choose **Cancel order** again, then **Yes, cancel order**. Reload the link and verify the cancelled status and absence of pickup instructions.
+
 If the email is missing, check that Mailpit was listening on port `1025` when you placed the order. Check the backend log before placing another order. A saved order can still exist if email delivery fails.
 
 ### Registered checkout

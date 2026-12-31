@@ -1,7 +1,9 @@
 <main class="checkout-page">
   @if (order(); as order) {
     <h1>Order #{{ order.orderId }}</h1>
-    <p>Pickup at the counter</p>
+    @if (order.status !== 'Cancelled') {
+      <p>Pickup at the counter</p>
+    }
     @if (problem() === 'unavailable') {
       <p role="alert">We could not refresh the status. Trying again shortly.</p>
     }
@@ -9,7 +11,7 @@
     <div class="checkout">
       <section>
         @if (order.status === 'Cancelled') {
-          <h2>This order was cancelled</h2>
+          <h2 role="status">This order was cancelled</h2>
         } 
         @else {
           <p class="label">Estimated pickup</p>
@@ -42,6 +44,25 @@
             </li>
           </ol>
         }
+        @if (order.status === 'Pending') {
+          @if (confirming()) {
+            <div class="confirm" role="group" aria-label="Confirm cancellation">
+              <p>Cancel order #{{ order.orderId }}? This cannot be undone.</p>
+              <div class="actions">
+                <button type="button" class="btn-secondary danger" [disabled]="cancelling()" (click)="cancel()">
+                  {{ cancelling() ? 'Cancelling...' : 'Yes, cancel order' }}
+                </button>
+                <button type="button" class="btn-secondary" [disabled]="cancelling()"
+                        (click)="confirming.set(false); cancelError.set('')">Keep order</button>
+              </div>
+            </div>
+          } @else {
+            <button type="button" class="btn-secondary cancel" (click)="confirming.set(true)">Cancel order</button>
+          }
+        }
+        @if (cancelError()) {
+          <p class="danger" role="alert">{{ cancelError() }}</p>
+        }
         <a routerLink="/menu">Back to menu</a>
       </section>
 
@@ -57,7 +78,9 @@
           <strong>Total</strong>
           <strong>{{ order.totalPrice | currency }}</strong>
         </div>
-        <p>Pay at the counter.</p>
+        @if (order.status !== 'Cancelled') {
+          <p>Pay at the counter.</p>
+        }
       </aside>
     </div>
   } 

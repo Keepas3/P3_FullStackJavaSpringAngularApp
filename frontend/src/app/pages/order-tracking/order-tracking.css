@@ -1,4 +1,10 @@
 .checkout { margin-top: 28px; }
+.cancel, .confirm, .danger[role="alert"] { margin-bottom: 18px; }
+.cancel { display: block; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+.btn-secondary { padding: 12px 20px; }
+main .danger { border-color: var(--error); color: var(--error); }
+button:disabled { opacity: 0.55; cursor: default; }
 
 .label {
   font-size: 12px;
