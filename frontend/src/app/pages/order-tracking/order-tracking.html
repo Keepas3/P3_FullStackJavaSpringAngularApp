@@ -65,14 +65,6 @@
     <h1>Sign in to track this order</h1>
     <a routerLink="/login">Sign in</a>
   }
-  @else if (problem() === 'invalid-link') {
-    <h1>Invalid tracking link</h1>
-    <p role="alert">Open the full link in your order confirmation email.</p>
-    <a routerLink="/menu">Back to menu</a>
-  }
-  @else if (problem() === 'unavailable') {
-    <p role="alert">We could not load your order. Trying again shortly.</p>
-  }
   @else if (problem() === 'not-found') {
     <h1>Order not found</h1>
     <p>Check the order number, or sign in with the account that placed it.</p>
@@ -80,7 +72,7 @@
   }
   @else if (problem() === 'invalid-link') {
     <h1>This tracking link is not valid</h1>
-    <p>Open the link in your confirmation email again.</p>
+    <p role="alert">Open the link in your confirmation email again.</p>
     <a routerLink="/">Back to home</a>
   }
   @else if (problem() === 'unavailable') {

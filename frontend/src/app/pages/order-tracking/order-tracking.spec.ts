@@ -86,6 +86,17 @@ describe('OrderTracking with a guest link', () => {
     });
 
 
+    it('keeps the last order visible during a temporary refresh error', () => {
+        const { page, reply } = open('good-token');
+        reply('good-token');
+        reply('good-token', 503, 30_000);
+        expect(page.textContent).toContain('Order #7');
+        expect(page.querySelectorAll('[role="alert"]')).toHaveLength(1);
+        expect(page.textContent).toContain('could not refresh the status');
+        reply('good-token', 200, 30_000);
+        expect(page.querySelector('[role="alert"]')).toBeNull();
+    });
+
     it('reports a server problem and recovers on the next refresh', () => {
         const { page, reply } = open('good-token');
         reply('good-token', 503);
