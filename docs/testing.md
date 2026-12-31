@@ -1,5 +1,17 @@
 # Testing the ordering app
 
+## Docker Compose check
+
+After [starting Docker Compose](../README.md#run-it-locally), run these commands from the project folder.
+
+```bash
+docker compose ps
+docker compose exec postgres psql -U restaurant_app -d restaurant -c "SELECT count(*) FROM menu_items;"
+docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list
+```
+
+Expect five healthy services and 26 menu items on a new database. An empty topic list is normal before a producer creates a topic. Try both checkout paths below. Refresh a tracking link to check that it still opens. To check persistence, run `docker compose down`, then `docker compose up -d --wait` and sign back in to see your orders.
+
 ## Automated checks
 
 ### Frontend
@@ -27,15 +39,15 @@ Look for `BUILD SUCCESS` with no failures or errors. Maven checks the API, sign-
 
 ## Try the app
 
-Start [Mailpit and Spring Boot](../backend/README.md), then [Angular](../frontend/README.md). Use sample addresses for these checks.
+With Docker, use the [app](http://localhost:4300) and [inbox](http://localhost:8125). For the manual setup, start [Mailpit and Spring Boot](../backend/README.md), then [Angular](../frontend/README.md). Use the [local app](http://localhost:4200) and [local inbox](http://127.0.0.1:8025). Use sample addresses for these checks.
 
 ### Guest checkout and tracking
 
-1. Open [the app](http://localhost:4200) while signed out. Start with an empty cart.
+1. Open the app while signed out. Start with an empty cart.
 2. Add one Double Cheeseburger and two French Fries. With the sample prices, the total should be **$16.99**. Refresh and check that the cart still has all three items.
 3. Choose **Continue as guest**. Try an invalid email first and check for a message beside the field. Then enter `guest@example.com` and place the order.
 4. Check the order number, total and estimated pickup time on the confirmation page. The cart count should return to zero.
-5. Open [Mailpit](http://127.0.0.1:8025) and find **Order #… confirmed** for that order number. Open the tracking link in a private browser window. It should show the same order, items and total without asking you to sign in.
+5. Open the matching Mailpit inbox and find **Order #… confirmed** for that order number. Open the tracking link in a private browser window. It should show the same order, items and total without asking you to sign in.
 
 If the email is missing, check that Mailpit was listening on port `1025` when you placed the order. Check the backend log before placing another order. A saved order can still exist if email delivery fails.
 
@@ -45,7 +57,7 @@ If the email is missing, check that Mailpit was listening on port `1025` when yo
 2. Add an item to the cart, choose **Account checkout** and place the order. Match the confirmation number to the order under **Account** and the receipt in Mailpit.
 3. Edit a pending order, change a quantity and save. Check the success message and updated total in order history.
 4. Choose **Cancel order** on a pending order. Confirm and check that it moves to previous orders.
-5. Sign out and open [Account](http://localhost:4200/account) directly. You should land on the sign-in page. [Guest checkout](http://localhost:4200/guest-checkout) should still be accessible.
+5. Sign out and open `/account` directly. You should land on the sign-in page. Guest checkout at `/guest-checkout` should still be accessible.
 
 6. Add another item and try guest checkout with your registered email. Check that the sign-in prompt appears, the cart stays intact and no new receipt arrives.
 
