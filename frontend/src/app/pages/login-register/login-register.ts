@@ -25,9 +25,12 @@ export class Login {
   protected readonly loginForm = new FormGroup({
     email: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.email],
+      validators: [Validators.required, Validators.email, Validators.maxLength(254)],
     }),
-    password: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    password: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.pattern(/\S/), Validators.maxLength(72)],
+    }),
   });
 
   protected readonly registerForm = new FormGroup({
@@ -41,7 +44,7 @@ export class Login {
     }),
     password: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.minLength(8), Validators.maxLength(72)],
+      validators: [Validators.required, Validators.pattern(/\S/), Validators.minLength(8), Validators.maxLength(72)],
     }),
   });
 
@@ -52,7 +55,8 @@ export class Login {
 
   protected signIn(): void {
     if (this.loginForm.invalid) {
-      this.error.set('Enter your email and password.');
+      this.error.set('');
+      this.loginForm.markAllAsTouched();
       return;
     }
     const { email, password } = this.loginForm.getRawValue();
@@ -61,7 +65,8 @@ export class Login {
 
   protected createAccount(): void {
     if (this.registerForm.invalid) {
-      this.error.set('Enter your name, a valid email and a password of 8 to 72 characters.');
+      this.error.set('');
+      this.registerForm.markAllAsTouched();
       return;
     }
     const { name, email, password } = this.registerForm.getRawValue();
@@ -82,8 +87,11 @@ export class Login {
       error: (response: HttpErrorResponse) => {
         this.submitting.set(false);
         if (response.status === 400) this.error.set(badRequestMessage);
-        else if (response.status === 409) this.error.set('An account with that email already exists.');
-        else this.error.set('Something went wrong. Try again.');
+        else if (response.status === 409 && this.mode() === 'register') {
+          const email = this.registerForm.controls.email;
+          email.setErrors({ duplicate: true });
+          email.markAsTouched();
+        } else this.error.set('Something went wrong. Try again.');
       },
     });
   }

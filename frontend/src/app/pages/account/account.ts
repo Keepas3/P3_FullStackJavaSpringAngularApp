@@ -17,6 +17,8 @@ export class Account{
     private readonly accounts = inject(AccountService); 
     private readonly router = inject(Router); 
 
+    protected readonly updatedOrderId =
+        (this.router.currentNavigation()?.extras.info as { updatedOrderId?: number } | undefined)?.updatedOrderId;
     protected readonly state = signal<'loading' | 'ready' | 'signed-out' | 'unavailable'>('loading');
     protected readonly saving = signal(false); 
     protected readonly message = signal(''); 
