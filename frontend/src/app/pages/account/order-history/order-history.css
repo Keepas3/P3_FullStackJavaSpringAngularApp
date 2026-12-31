@@ -24,6 +24,19 @@ main p.items, .items { color: var(--text); overflow-wrap: anywhere; }
 .btn-primary { padding-inline: 38px; }
 .btn-secondary { padding: 13px 37px; }
 
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.confirm { display: grid; gap: 12px; width: 100%; padding-top: 16px; border-top: 1px solid var(--divider); }
+main .danger, .danger { border-color: var(--error); color: var(--error); }
+main .error, .error { color: var(--error); }
+button:disabled { opacity: 0.55; cursor: default; }
+
 .past {
   display: grid;
   grid-template-columns: 1fr 1fr auto;
