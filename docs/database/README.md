@@ -1,6 +1,8 @@
 # Restaurant database
 
-PostgreSQL stores four main tables. Flyway runs [V1](../../backend/src/main/resources/db/migration/V1__create_tables.sql) to create the tables and add eight menu items. [V2](../../backend/src/main/resources/db/migration/V2__expand_menu.sql) adds 18 more, bringing the menu to 26 items.
+PostgreSQL stores four ordering tables and one activity table. Flyway runs [V1](../../backend/src/main/resources/db/migration/V1__create_tables.sql) to create the tables and add eight menu items. [V2](../../backend/src/main/resources/db/migration/V2__expand_menu.sql) adds 18 more, bringing the menu to 26 items.
+
+[V4](../../backend/src/main/resources/db/migration/V4__order_activity.sql) adds `order_activity`. Each row records one Kafka event for an existing order. The current order status still comes from `orders`.
 
 ## One order, two item rows
 
@@ -28,6 +30,14 @@ PostgreSQL requires exactly one of `user_id` and `guest_email`. Guest checkout n
 erDiagram
     USERS |o--o{ ORDERS : places
     ORDERS ||--|{ ORDER_ITEMS : contains
+    ORDERS ||--o{ ORDER_ACTIVITY : has
+
+    ORDER_ACTIVITY {
+        uuid event_id PK
+        bigint order_id FK
+        varchar event_type
+        timestamptz occurred_at
+    }
     MENU_ITEMS ||--o{ ORDER_ITEMS : appears_in
 
     USERS {
@@ -92,6 +102,10 @@ PostgreSQL generates each BIGINT primary key. All fields are required unless mar
 | order_items | item_id | BIGINT | Foreign key to menu_items.item_id |
 | order_items | quantity | INTEGER | Greater than zero |
 | order_items | unit_price | NUMERIC(10,2) | Price per serving when the order was placed or edited |
+| order_activity | event_id | UUID | Primary key, prevents duplicate deliveries |
+| order_activity | order_id | BIGINT | Foreign key to orders.order_id |
+| order_activity | event_type | VARCHAR(30) | ORDER_CREATED, ORDER_UPDATED or ORDER_CANCELLED |
+| order_activity | occurred_at | TIMESTAMPTZ | Time the order changed |
 
 ## Order rules
 

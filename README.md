@@ -60,7 +60,7 @@ The manual setup works without Docker or Kafka. Use JDK 21, PostgreSQL, Node.js 
 
 ## Kafka order events
 
-With Docker Compose, Spring Boot saves each order change in PostgreSQL first. After the transaction commits, a background producer sends the change to the `order-events` topic. A separate consumer reads the message and logs the action and order number. Checkout and confirmation emails work independently of Kafka.
+With Docker Compose, Spring Boot saves each order change in PostgreSQL first. After the transaction commits, a background producer sends the change to the `order-events` topic. A separate consumer saves the change in PostgreSQL so the [Order Activity API](docs/api-endpoints.md#order-activity) can show the order’s history. Checkout and confirmation emails work independently of Kafka.
 
 Solid arrows show what works today. Dashed arrows show planned features.
 
@@ -73,8 +73,9 @@ flowchart TD
     Producer --> Topic[Kafka topic: order-events]
     Topic --> Consumer[Kafka consumer]
     Consumer --> Logs[Backend logs]
-    Consumer -.-> History[Activity history]
-    Consumer -.-> Notifications[In-app notifications]
+    Consumer --> History[(PostgreSQL order_activity)]
+    History --> Activity[Order Activity API]
+    Activity -.-> Notifications[In-app notifications]
 ```
 
 For example, if a customer adds fries to order #42, the producer sends an `ORDER_UPDATED` event for that order. The message includes the event ID, order ID, action and time. Email addresses and private tracking links stay out of Kafka.

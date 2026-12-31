@@ -19,7 +19,15 @@ docker compose logs -f backend | grep --line-buffered -E 'Published ORDER_|Consu
 
 Place an order at [the restaurant](http://localhost:4300). Look for `Published ORDER_CREATED` and `Consumed ORDER_CREATED` with the same event ID. Sign in and edit or cancel a pending order to see the other actions. Press Ctrl+C to stop watching.
 
-The consumer group is `order-activity`. It logs changes for now. Activity history and notifications are planned. Publishing is best effort. If the backend stops before sending or Kafka retries run out, the order stays saved but the event can be missed.
+The consumer group is `order-activity`. It saves each change to the PostgreSQL `order_activity` table. The event ID is unique, so a repeat delivery creates no extra row. Publishing is best effort. If the backend stops before sending or Kafka retries run out, the order stays saved but the event can be missed.
+
+## Show the saved activity
+
+With Docker Compose running, sign in and place an order. In the same browser, open `http://localhost:4300/api/orders/42/activity` using your order number in place of `42`. Edit the pending order and refresh the activity page to see the newest event first.
+
+For a guest, use the token from the private Mailpit link with the [guest activity endpoint](api-endpoints.md#order-activity). Keep the link private.
+
+The consumer runs in the background, so a new change may take a moment to appear. Earlier orders are not backfilled. With Kafka disabled, the API can still read saved activity but new orders produce no history.
 
 ## Message format
 

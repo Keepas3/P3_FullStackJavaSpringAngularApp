@@ -3,6 +3,8 @@ package com.restaurant;
 import com.restaurant.dto.GuestOrderRequest.Item;
 import com.restaurant.dto.OrderRequest;
 import com.restaurant.model.User;
+import com.restaurant.event.OrderEvent;
+import com.restaurant.repository.OrderActivityRepository;
 import com.restaurant.repository.MenuItemRepository;
 import com.restaurant.service.AuthService;
 import com.restaurant.service.OrderService;
@@ -68,6 +70,26 @@ class AuthorizationTest {
                         {"name":"Updated Customer","email":"%s"}
                         """.formatted(owner.getEmail())))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void onlyTheOwnerCanReadOrderActivity(@Autowired OrderActivityRepository activity) throws Exception {
+        var cart = new OrderRequest(List.of(new Item(menu.findAll().getFirst().getItemId(), 1)));
+        Long id = orders.placeOrder(owner.getUserId(), cart).getOrderId();
+        String url = "/api/orders/" + id + "/activity";
+        var customer = user(owner.getUserId().toString());
+        api.perform(get(url).with(customer)).andExpect(status().isOk()).andExpect(jsonPath("$").isEmpty());
+
+        var event = OrderEvent.create(id, OrderEvent.Type.ORDER_UPDATED);
+        activity.record(event);
+        api.perform(get(url)).andExpect(status().isUnauthorized());
+        api.perform(get(url).with(user(other.getUserId().toString())).param("userId", owner.getUserId().toString()))
+                .andExpect(status().isNotFound());
+        api.perform(get(url).with(customer))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].eventId").value(event.eventId().toString()))
+                .andExpect(jsonPath("$[0].type").value("ORDER_UPDATED"))
+                .andExpect(jsonPath("$[0].occurredAt").exists());
     }
 
     @Test
