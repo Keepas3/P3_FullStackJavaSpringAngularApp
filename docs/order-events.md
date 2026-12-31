@@ -19,7 +19,17 @@ docker compose logs -f backend | grep --line-buffered -E 'Published ORDER_|Consu
 
 Place an order at [the restaurant](http://localhost:4300). Look for `Published ORDER_CREATED` and `Consumed ORDER_CREATED` with the same event ID. Sign in and edit or cancel a pending order to see the other actions. Press Ctrl+C to stop watching.
 
-The consumer group is `order-activity`. It saves each change to the PostgreSQL `order_activity` table. The event ID is unique, so a repeat delivery creates no extra row. Publishing is best effort. If the backend stops before sending or Kafka retries run out, the order stays saved but the event can be missed.
+The consumer group is `order-activity`. It saves each change to the PostgreSQL `order_activity` table. The event ID is unique, so a repeat delivery creates no extra row. Publishing is best effort. An event can be missed if the backend shuts down before sending it.
+
+## What happens if Kafka fails?
+
+PostgreSQL saves the order before Kafka runs. A failed notification cannot undo checkout or cancel a saved order.
+
+- **Producer** — The background worker makes up to three send attempts for temporary Kafka errors, waiting half a second between attempts. It reuses the same event ID so repeat delivery cannot duplicate activity. A serialization error stops immediately.
+- **Consumer** — If saving activity fails, Spring Kafka retries twice, half a second apart. It logs and skips a record that still fails. Invalid JSON is logged and skipped immediately so the next order can be processed.
+- **Limit** — Skipped or undelivered changes may be missing from the activity feed. They are not automatically replayed. The order and its current status remain in PostgreSQL.
+
+To find failures in the demo, run `docker compose logs backend | grep -E 'Failed to publish|Order activity attempt|Skipping order activity'`.
 
 ## Show the saved activity
 
@@ -62,4 +72,4 @@ Publish only after the database transaction commits. Give each change a unique e
 
 The Docker broker is accessible inside the Compose network. To enable Kafka for a standalone backend, point it at a broker reachable from your machine. The Docker demo uses temporary Kafka storage. PostgreSQL remains the source of truth for orders.
 
-Run the configuration and message tests without a broker or database from the project folder with `cd backend && ./mvnw -Dtest=KafkaConfigTest test`.
+Run the Kafka configuration and failure tests without a broker or database from the project folder with `cd backend && ./mvnw -Dtest=KafkaConfigTest,KafkaFailureTest test`.
