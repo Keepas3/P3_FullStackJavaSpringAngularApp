@@ -1,6 +1,26 @@
-# Restaurant database design
+# Restaurant database
 
-One order belongs to a registered customer or a guest. Each order item connects that order to a menu item and records the quantity and price at checkout. This is a design proposal for issue #4. It creates no tables.
+PostgreSQL stores four main tables. Flyway runs [V1](../../backend/src/main/resources/db/migration/V1__create_tables.sql) to create the tables and add eight menu items. [V2](../../backend/src/main/resources/db/migration/V2__expand_menu.sql) adds 18 more, bringing the menu to 26 items.
+
+## One order, two item rows
+
+One double cheeseburger and two servings of fries make **one order**. The `orders` table holds the $16.99 total. The `order_items` table holds one row for each distinct menu item.
+
+| Menu item | Quantity | Unit price | Line total |
+| --- | ---: | ---: | ---: |
+| Double Cheeseburger | 1 | $9.99 | $9.99 |
+| French Fries | 2 | $3.50 | $7.00 |
+
+Both rows share the same `order_id`. Each has its own `item_id` pointing to the menu. Saving the unit price keeps old receipts accurate when menu prices change.
+
+## Who placed the order?
+
+| Checkout | user_id | guest_email | tracking_token_hash |
+| --- | --- | --- | --- |
+| Registered | References a user | NULL | NULL |
+| Guest | NULL | Guest's email | Unique hash of the private tracking token |
+
+PostgreSQL requires exactly one of `user_id` and `guest_email`. Guest checkout needs no name or account. The email contains the private tracking link. Only the hash of its token is stored in the database.
 
 ## Relationships
 
@@ -32,7 +52,7 @@ erDiagram
         numeric total_price
         varchar status
         timestamptz estimated_pickup_time
-        varchar tracking_token_hash
+        varchar tracking_token_hash UK
     }
     ORDER_ITEMS {
         bigint order_item_id PK
@@ -45,14 +65,14 @@ erDiagram
 
 ## PostgreSQL fields
 
-Use generated BIGINT primary keys. All fields are required unless marked optional or conditional. Prices use NUMERIC(10,2) and must be zero or greater. Store times with a time zone.
+PostgreSQL generates each BIGINT primary key. All fields are required unless marked optional or conditional. Prices use NUMERIC(10,2) and must be zero or greater. TIMESTAMPTZ records a point in time.
 
 | Table | Field | Type | Rule |
 | --- | --- | --- | --- |
 | users | user_id | BIGINT | Primary key |
 | users | name | VARCHAR(100) | Pickup name |
 | users | email | VARCHAR(254) | Unique after trimming and lowercasing |
-| users | password_hash | VARCHAR(255) | Password hash only |
+| users | password_hash | VARCHAR(255) | BCrypt password hash |
 | menu_items | item_id | BIGINT | Primary key |
 | menu_items | name | VARCHAR(100) | Display name |
 | menu_items | description | TEXT | Optional |
@@ -71,14 +91,12 @@ Use generated BIGINT primary keys. All fields are required unless marked optiona
 | order_items | order_id | BIGINT | Foreign key to orders.order_id |
 | order_items | item_id | BIGINT | Foreign key to menu_items.item_id |
 | order_items | quantity | INTEGER | Greater than zero |
-| order_items | unit_price | NUMERIC(10,2) | Menu price at checkout |
+| order_items | unit_price | NUMERIC(10,2) | Price per serving when the order was placed or edited |
 
-## Rules for the team
+## Order rules
 
-- Registered checkout uses the signed-in customer's user_id. Guest checkout uses guest_email and a tracking token hash. Exactly one of user_id and guest_email must be present. Treat an empty field as SQL NULL.
-- A guest tracking link opens one order. An email address or order number alone cannot grant access.
-- Each order has at least one item. Keep the pair (order_id, item_id) unique and increase quantity for repeated items.
-- Calculate each line as quantity × unit_price. Save the order and its items together. Later menu price changes leave old receipts unchanged.
-- Proposed statuses are Pending, Preparing, Ready for pickup, Completed and Cancelled. The team still needs to agree on when edits and cancellations close.
+- The database allows one row per `(order_id, item_id)` pair. The service combines repeated items by adding their quantities.
+- New orders start as `Pending`. The other allowed statuses are `Preparing`, `Ready for pickup`, `Completed` and `Cancelled`.
+- The backend allows only the signed-in owner to edit or cancel a pending order. Cancelling changes its status and keeps the order in history.
 
-For example, one $8.50 burger and two $3.50 servings of fries make one order, two order item rows and a $15.50 total.
+[How the app works](../architecture.md) · [API requests and responses](../api-endpoints.md)
