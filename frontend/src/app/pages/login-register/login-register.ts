@@ -20,7 +20,10 @@ export class Login {
 
   readonly mode = signal<'login' | 'register'>('login');
   protected readonly submitting = signal(false);
-  protected readonly error = signal('');
+  private readonly entry = this.router.currentNavigation()?.extras.info as { sessionCheckFailed?: boolean } | undefined;
+  protected readonly error = signal(this.entry?.sessionCheckFailed
+    ? 'We could not check your session. Please try again.'
+    : '');
 
   protected readonly loginForm = new FormGroup({
     email: new FormControl('', {

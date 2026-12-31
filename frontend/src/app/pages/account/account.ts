@@ -2,7 +2,6 @@ import { Component, inject, signal } from "@angular/core";
 import { AccountService } from "../../services/account.service";
 import { Router, RouterLink } from "@angular/router";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { HttpErrorResponse } from "@angular/common/http";
 import { OrderHistory } from "./order-history/order-history";
 
@@ -19,7 +18,7 @@ export class Account{
 
     protected readonly updatedOrderId =
         (this.router.currentNavigation()?.extras.info as { updatedOrderId?: number } | undefined)?.updatedOrderId;
-    protected readonly state = signal<'loading' | 'ready' | 'signed-out' | 'unavailable'>('loading');
+    protected readonly state = signal<'ready' | 'signed-out'>('ready');
     protected readonly saving = signal(false); 
     protected readonly message = signal(''); 
     protected readonly error = signal(''); 
@@ -36,14 +35,10 @@ export class Account{
     }); 
 
     constructor() {
-        this.accounts.getAccount().pipe(takeUntilDestroyed()).subscribe({
-            next: account => {
-                this.form.setValue({ name: account.name, email: account.email }); 
-                this.state.set('ready'); 
-            }, 
-            error: (response: HttpErrorResponse) => 
-                this.state.set(response.status === 401 ? 'signed-out' : 'unavailable'),
-        }); 
+        // The route guard has already loaded the signed-in customer.
+        const account = this.accounts.currentUser();
+        if (account) this.form.setValue({ name: account.name, email: account.email });
+        else this.state.set('signed-out');
     }
 
     protected save(): void {

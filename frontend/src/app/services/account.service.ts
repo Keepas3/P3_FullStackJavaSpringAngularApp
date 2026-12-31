@@ -1,45 +1,43 @@
-import { HttpClient, HttpErrorResponse } from "@angular/common/http";
-import { inject, Injectable, signal } from "@angular/core";
-import { Observable, tap } from "rxjs";
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { finalize, Observable, shareReplay, tap } from 'rxjs';
+import { AuthService } from './auth.service';
 
 export interface Account {
-    name: string;
-    email: string;
+  name: string;
+  email: string;
 }
 
-@Injectable({ providedIn: 'root'})
+@Injectable({ providedIn: 'root' })
 export class AccountService {
-    private readonly http = inject(HttpClient); 
-    private readonly loggedIn = signal(false); 
+  private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthService);
+  private pending?: Observable<Account>;
 
-    // pages read this, only the calls below change it
-    readonly isLoggedIn = this.loggedIn.asReadonly(); 
+  readonly isLoggedIn = this.auth.isLoggedIn;
+  readonly currentUser = this.auth.currentUser;
 
+  signIn(email: string, password: string): Observable<Account> {
+    return this.auth.login(email, password);
+  }
 
-    signIn(email: string, password: string): Observable<Account> {
-        return this.http.post<Account>('/api/login', { email, password })
-            .pipe(tap(() => this.loggedIn.set(true)));
-    }
+  getAccount(): Observable<Account> {
+    // On refresh the navbar and route guard can ask for the same session together.
+    this.pending ??= this.http.get<Account>('/api/account').pipe(
+      tap(account => this.auth.setCustomer(account)),
+      finalize(() => this.pending = undefined),
+      shareReplay({ bufferSize: 1, refCount: true }),
+    );
+    return this.pending;
+  }
 
-        getAccount(): Observable<Account> {
-        return this.http.get<Account>('/api/account').pipe(tap({
-            next: () => this.loggedIn.set(true),
-            error: (error: HttpErrorResponse) => this.checkSession(error),
-        }));
-    }
+  updateAccount(account: Account): Observable<Account> {
+    return this.http.put<Account>('/api/account', account).pipe(
+      tap(updated => this.auth.setCustomer(updated)),
+    );
+  }
 
-    updateAccount(account: Account): Observable<Account> {
-        return this.http.put<Account>('/api/account', account)
-            .pipe(tap({ error: (error: HttpErrorResponse) => this.checkSession(error) }));
-    }
-
-    signOut(): Observable<void> {
-        return this.http.post<void>('/api/logout', null)
-            .pipe(tap(() => this.loggedIn.set(false)));
-    }
-
-    // 401 means the session has ended
-    private checkSession(error: HttpErrorResponse): void {
-        if (error.status === 401) this.loggedIn.set(false);
-    }
+  signOut(): Observable<void> {
+    return this.auth.logout();
+  }
 }

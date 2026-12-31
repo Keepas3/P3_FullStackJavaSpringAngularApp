@@ -1,6 +1,7 @@
 import { HttpClient, HttpXsrfTokenExtractor } from '@angular/common/http';
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { Observable, switchMap, tap } from 'rxjs';
+import type { Account } from './account.service';
 import { User } from '../models/user.model';
 import { MenuService } from './menu.service';
 
@@ -10,12 +11,18 @@ export class AuthService {
   private readonly xsrf = inject(HttpXsrfTokenExtractor);
   private readonly menu = inject(MenuService);
 
-  readonly currentUser = signal<User | null>(null);
+  private readonly user = signal<Account | null>(null);
+  readonly currentUser = this.user.asReadonly();
+  readonly isLoggedIn = computed(() => this.user() !== null);
+
+  setCustomer(customer: Account | null): void {
+    this.user.set(customer);
+  }
 
   login(email: string, password: string): Observable<User> {
     return this.withCsrf(() =>
       this.http.post<User>('/api/login', { email, password })
-    ).pipe(tap(user => this.currentUser.set(user)));
+    ).pipe(tap(user => this.setCustomer(user)));
   }
 
   register(name: string, email: string, password: string): Observable<User> {
@@ -26,7 +33,7 @@ export class AuthService {
 
   logout(): Observable<void> {
     return this.http.post<void>('/api/logout', null).pipe(
-      tap(() => this.currentUser.set(null))
+      tap(() => this.setCustomer(null))
     );
   }
 

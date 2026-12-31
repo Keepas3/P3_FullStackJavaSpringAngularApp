@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './guards/auth.guard';
 import { Home } from './home';
 import { Menu } from './pages/menu/menu';
 import { Checkout } from './pages/checkout/checkout';
@@ -17,9 +18,9 @@ export const routes: Routes = [
     { path: 'order-confirmation', component: OrderConfirmation },
     { path: 'cart', component: Cart},
     { path: 'login', component: Login},
-    { path: 'account', component: Account},
+    { path: 'account', component: Account, canActivate: [authGuard]},
     { path: 'track/:token', component: OrderTracking },
-    { path: 'orders/:orderId', component: OrderTracking },
-    { path: 'orders/:orderId/edit', component: EditOrder },
+    { path: 'orders/:orderId', component: OrderTracking, canActivate: [authGuard] },
+    { path: 'orders/:orderId/edit', component: EditOrder, canActivate: [authGuard] },
     { path: '**', redirectTo: '' },
 ];
