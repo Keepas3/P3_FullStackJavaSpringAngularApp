@@ -1,100 +1,43 @@
 # Restaurant Ordering App
 
-## Project Overview
+Customers can order ahead for pickup and pay at the counter. They can check out with just an email address or sign in to manage their orders.
 
-Our project is an online restaurant ordering application that allows customers to browse a menu, add items to their cart, and place orders for pickup.
+## What customers can do
 
-Customers can create an account or check out as a guest using their email address. Registered customers can manage their accounts, view previous orders, and edit or cancel eligible orders. Guests can track their orders through a unique link sent to their email.
+- Browse featured favorites and a combo on the home page, or filter the full menu by category.
+- Change quantities, remove items and undo a cleared cart. The cart stays saved after a refresh.
+- Review the total and place a pickup order. Spring Boot calculates the final total using menu prices from PostgreSQL.
+- Check out as a guest and open a private tracking link from the confirmation email.
+- Create an account, update personal information, view current and previous orders, and edit pending orders.
 
-## Features
+Order cancellation is available through the API. The customer-facing cancel button is still in progress.
 
-- User registration and login
-- Guest checkout using email
-- Browse menu items and filter by category
-- Add, update, and remove items from the cart
-- View order totals
-- Place and track orders
-- View order history
-- Edit or cancel eligible orders
-- Manage account information
+## Run it locally
 
-## Technologies Used
+Use Git Bash with Git, JDK 21, PostgreSQL, Node.js 22.20 and npm 10. The repository includes the Maven wrapper and Angular CLI dependency.
 
-### Frontend
+```bash
+cd ~/Desktop
+git clone https://github.com/Keepas3/P3_FullStackJavaSpringAngularApp.git
+cd P3_FullStackJavaSpringAngularApp
+```
 
-- Angular
-- TypeScript
-- HTML
-- CSS
-- RxJS
+If you already have the project, open your existing folder. Keep each service running in its own terminal.
 
-### Backend
+1. Follow the [backend setup](backend/README.md) to create the databases, start Mailpit and run Spring Boot.
+2. Follow the [frontend setup](frontend/README.md) to install dependencies and start Angular.
+3. Open the [ordering app](http://localhost:4200) and try the [checkout tests](docs/testing.md). Guest emails appear in the [Mailpit inbox](http://localhost:8025).
 
-- Java
-- Spring Boot
-- Spring Security
-- Spring Data JPA
-- Maven
+## How it fits together
 
-### Database
+Angular, TypeScript and RxJS handle the pages, cart and API calls. The Java backend uses Spring Boot, Spring Security and Spring Data JPA. Flyway creates the PostgreSQL tables and loads 26 sample menu items. Mailpit captures guest emails locally for testing.
 
-- PostgreSQL
+| Guide | What it covers |
+| --- | --- |
+| [Architecture](docs/architecture.md) | How an order moves through the app |
+| [Database](docs/database/README.md) | Tables, relationships and sample data |
+| [API endpoints](docs/api-endpoints.md) | Requests, responses and access rules |
+| [Testing](docs/testing.md) | Automated checks and both checkout paths |
+| [Contributing](CONTRIBUTING.md) | How our four-person team uses issues, branches and pull requests |
 
-### Version Control
-
-- Git
-- GitHub
-
-## Application Pages
-
-| Page | Description |
-|------|-------------|
-| Home | Displays the restaurant, navigation, and featured menu items |
-| Menu | Allows customers to browse and filter food items |
-| Cart | Allows customers to review items and update quantities |
-| Login/Register | Allows customers to create an account or sign in |
-| Account | Allows customers to manage their information and orders |
-| Guest Checkout | Allows customers to place an order using their email |
-
-## Database
-
-The application will use four main tables.
-
-- Users – Stores registered customer information.
-- Menu Items – Stores food names, descriptions, prices, and categories.
-- Orders – Stores order information for registered customers and guests.
-- Order Items – Connects orders to menu items and stores quantities and prices.
-
-## API Endpoints
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | /api/register | Register a user |
-| POST | /api/login | Log in |
-| POST | /api/logout | Log out |
-| GET | /api/account | View account information |
-| PUT | /api/account | Update account information |
-| GET | /api/menu | Retrieve menu items |
-| POST | /api/orders | Place an order |
-| POST | /api/orders/guest | Place a guest order |
-| GET | /api/orders | View order history |
-| GET | /api/orders/{id} | View order details |
-| GET | /api/orders/track/{token} | Track a guest order |
-| PUT | /api/orders/{id} | Edit an order |
-| DELETE | /api/orders/{id} | Cancel an order |
-
-## Team Collaboration
-
-All four team members contribute to frontend and backend development. We use GitHub Issues and Milestones to organize tasks. Each person claims an issue, creates a feature branch and submits a pull request for review.
-
-Please read the [Contributing Guidelines](CONTRIBUTING.md) before starting a task.
-
-## Stretch Goal
-
-### Apache Kafka
-
-Once the core application is complete, we plan to explore Apache Kafka to process order events, display recent order activity, and provide customers with notifications when their orders change.
-
-## Project Status
-
-Currently in development.
+Apache Kafka is a stretch goal. You can run the full local setup without it.
