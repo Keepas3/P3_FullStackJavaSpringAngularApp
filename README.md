@@ -2,6 +2,8 @@
 
 Customers can order ahead for pickup and pay at the counter. They can check out with just an email address or sign in to manage their orders.
 
+[Docker Compose](#docker-compose) · [Manual setup](#manual-setup) · [Kafka order events](#kafka-order-events) · [Testing](docs/testing.md) · [Team contributions](#team-contributions)
+
 ## What customers can do
 
 - Browse featured favorites and a combo on the home page, or filter the full menu by category.
@@ -20,7 +22,7 @@ git clone https://github.com/Keepas3/P3_FullStackJavaSpringAngularApp.git
 cd P3_FullStackJavaSpringAngularApp
 ```
 
-### Option 1 — Docker Compose
+### Docker Compose
 
 Start Docker Desktop with Linux containers. From the project folder, run one command. The first build downloads the images and dependencies.
 
@@ -36,7 +38,7 @@ Open the [restaurant](http://localhost:4300) and [Mailpit](http://localhost:8125
 | Backend | Spring Boot handles sign-in, checkout, order tracking and emails. |
 | PostgreSQL | Flyway loads 26 menu items. A Docker volume keeps your data between runs. |
 | Mailpit | Captures welcome emails and order receipts for local testing. |
-| Kafka | Spring Boot sets up the [order-events topic](docs/order-events.md) on the Docker broker at `kafka:9092`. Publishing and processing orders come next. |
+| Kafka | Runs a message broker at `kafka:9092` for [order events](#kafka-order-events). |
 
 Run `docker compose ps` to check all five services or `docker compose logs --tail=50 backend` to troubleshoot startup. After pulling code changes, repeat the build command above.
 
@@ -48,13 +50,37 @@ docker compose down
 
 Only the website and inbox are published on your computer. The database uses a local demo password. To use your own, set `RESTAURANT_DB_PASSWORD` before the first start and use the same value on later starts.
 
-### Option 2 — Run each service locally
+### Manual setup
 
-Use JDK 21, PostgreSQL, Node.js 22.20 and npm 10. The repository includes the Maven wrapper and Angular CLI dependency. Keep each service running in its own terminal.
+The manual setup works without Docker or Kafka. Use JDK 21, PostgreSQL, Node.js 22.20 and npm 10. The repository includes the Maven wrapper and Angular CLI dependency. Keep each service running in its own terminal.
 
 1. Follow the [backend setup](backend/README.md) to create the databases, start Mailpit and run Spring Boot.
 2. Follow the [frontend setup](frontend/README.md) to install dependencies and start Angular.
 3. Open the [ordering app](http://localhost:4200) and try the [checkout tests](docs/testing.md). Guest emails appear in the [Mailpit inbox](http://localhost:8025).
+
+## Kafka order events
+
+**Running today.** Docker Compose starts Kafka, and Spring Boot creates a topic called `order-events`. The app saves orders in PostgreSQL and sends confirmation emails through Spring. Placing an order doesn't publish a Kafka message yet.
+
+**Planned next.** After Spring Boot saves an order, a producer will send a message to Kafka. A consumer will read that message in the background so customers can see recent changes and notifications without waiting for those updates at checkout.
+
+Solid arrows show the current checkout flow. Dashed arrows show the planned order events.
+
+```mermaid
+flowchart TD
+    Customer[Customer places an order] --> UI[Angular frontend]
+    UI --> API[Spring Boot API]
+    API -->|Saves order| DB[(PostgreSQL)]
+    API -. After the save succeeds .-> Producer[Kafka producer]
+    Producer -.-> Topic[Kafka topic: order-events]
+    Topic -.-> Consumer[Kafka consumer]
+    Consumer -.-> History[Activity history]
+    Consumer -.-> Notifications[In-app notifications]
+```
+
+For example, if a customer adds fries to order #42, the producer will send an `ORDER_UPDATED` event for that order. The message will include the event ID, order ID, action and time. Email addresses and private tracking links stay out of Kafka.
+
+See the [order event guide](docs/order-events.md) for the topic check, sample JSON and all three event types.
 
 ## How it fits together
 
@@ -67,8 +93,6 @@ Angular, TypeScript and RxJS handle the pages, cart and API calls. The Java back
 | [API endpoints](docs/api-endpoints.md) | Requests, responses and access rules |
 | [Testing](docs/testing.md) | Automated checks and both checkout paths |
 | [Contributing](CONTRIBUTING.md) | How our four-person team uses issues, branches and pull requests |
-
-The manual setup works without Docker or Kafka.
 
 ## Team Contributions
 
