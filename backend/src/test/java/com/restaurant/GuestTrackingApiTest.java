@@ -2,7 +2,7 @@ package com.restaurant;
 
 import com.restaurant.repository.MenuItemRepository;
 import com.restaurant.service.AuthService;
-import com.restaurant.service.GuestOrderPlaced;
+import com.restaurant.service.OrderPlaced;
 import com.restaurant.service.TrackingTokens;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -36,15 +36,15 @@ class GuestTrackingApiTest {
     @Autowired private AuthService accounts;
     @Autowired private MenuItemRepository menu;
 
-    private GuestOrderPlaced first;
-    private GuestOrderPlaced second;
+    private OrderPlaced first;
+    private OrderPlaced second;
 
     @BeforeEach
     void placeTwoGuestOrders() throws Exception {
         placeOrder("first@example.com", 1);
         placeOrder("second@example.com", 2);
         // The raw token is only available from the event that creates the email
-        List<GuestOrderPlaced> placed = events.stream(GuestOrderPlaced.class).toList();
+        List<OrderPlaced> placed = events.stream(OrderPlaced.class).toList();
         first = placed.get(0);
         second = placed.get(1);
     }
@@ -55,6 +55,13 @@ class GuestTrackingApiTest {
                         {"email":"%s","items":[{"itemId":%d,"quantity":%d}]}
                         """.formatted(email, itemId, quantity)))
                 .andExpect(status().isCreated());
+    }
+
+    private String guestToken(OrderPlaced order) {
+        String path = order.trackingPath();
+        String prefix = "/track/";
+        org.junit.jupiter.api.Assertions.assertTrue(path.startsWith(prefix));
+        return path.substring(prefix.length());
     }
 
     private ResultActions track(String token) throws Exception {
@@ -71,13 +78,13 @@ class GuestTrackingApiTest {
 
     @Test
     void eachLinkOpensOnlyItsOwnOrder() throws Exception {
-        track(first.trackingToken())
+        track(guestToken(first))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.orderId").value(first.orderId()))
                 .andExpect(jsonPath("$.items.length()").value(1))
                 .andExpect(jsonPath("$.items[0].quantity").value(1));
 
-        track(second.trackingToken())
+        track(guestToken(second))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.orderId").value(second.orderId()))
                 .andExpect(jsonPath("$.items.length()").value(1))
@@ -86,7 +93,7 @@ class GuestTrackingApiTest {
 
     @Test
     void trackingResponseHidesPrivateFields() throws Exception {
-        track(first.trackingToken())
+        track(guestToken(first))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.guestEmail").doesNotExist())
                 .andExpect(jsonPath("$.trackingTokenHash").doesNotExist())
@@ -95,7 +102,7 @@ class GuestTrackingApiTest {
 
     @Test
     void invalidTokensRevealNoOrderData() throws Exception {
-        String token = first.trackingToken();
+        String token = guestToken(first);
         String changed = (token.startsWith("A") ? "B" : "A") + token.substring(1);
 
         assertNoOrderData("not-a-real-token");
