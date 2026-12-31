@@ -1,6 +1,6 @@
 <div (keydown.escape)="open.set(false); trigger.focus()">
   <button #trigger type="button" class="cart-link btn-secondary"
-          [attr.aria-expanded]="open()" (click)="open.set(!open())">
+          [attr.aria-expanded]="open()" (click)="toggle()">
     Cart ({{ cart.itemCount() }})
     <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16">
       <path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/>

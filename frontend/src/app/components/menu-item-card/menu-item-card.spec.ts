@@ -57,6 +57,25 @@ describe('MenuItemCard', () => {
     expect(new CartService().items()).toEqual([{ item: fries, quantity: 1 }]);
   });
 
+  it('keeps keyboard focus on the card when adding or removing the last serving', async () => {
+    const fixture = TestBed.createComponent(MenuItemCard);
+    fixture.componentRef.setInput('item', fries);
+    fixture.componentRef.setInput('showQuantityControls', true);
+    fixture.detectChanges();
+    const card: HTMLElement = fixture.nativeElement;
+    const activate = async () => {
+      const button = card.querySelector('button')!;
+      button.focus();
+      button.click();
+      await fixture.whenStable();
+    };
+
+    await activate();
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Increase quantity of Fries');
+    await activate();
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Add Fries to cart');
+  });
+
   it('shows only the matching saved quantity and reacts to cart changes', () => {
     localStorage.setItem(CART_STORAGE_KEY, JSON.stringify([
       { item: { ...fries, itemId: 1 }, quantity: 3 },

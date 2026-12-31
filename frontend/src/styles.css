@@ -118,7 +118,7 @@ main a, main button, .btn-primary, .btn-secondary {
 }
 
 @media (max-width: 719px) {
-  .checkout { grid-template-columns: 1fr; gap: var(--panel-padding); }
+  .checkout { grid-template-columns: minmax(0, 1fr); gap: var(--panel-padding); }
 }
 
 @media (max-width: 600px) {
