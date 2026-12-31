@@ -57,6 +57,20 @@ describe('MiniCart', () => {
     expect(page.querySelector('.subtotal')?.textContent).toContain('$10.50');
   });
 
+  it('dismisses an add notification when opened but preserves Undo', () => {
+    const { fixture, trigger } = setup();
+    const cart = TestBed.inject(CartService);
+    cart.addItem({ itemId: 4, name: 'Fries', price: 3.5, category: 'Sides',
+      description: null, imageUrl: null });
+    trigger.click();
+    fixture.detectChanges();
+    expect(cart.lastAdded()).toBeNull();
+    trigger.click();
+    cart.clearWithUndo();
+    trigger.click();
+    expect(cart.undoMessage()).toBe('Cart cleared');
+  });
+
   it('returns focus to the trigger after closing with Escape or the close button', () => {
     const { fixture, page, trigger } = setup();
     for (const action of ['escape', 'close']) {

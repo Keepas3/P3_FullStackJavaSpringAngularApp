@@ -1,4 +1,5 @@
 form { margin-top: 24px; }
+.checkout section p { overflow-wrap: anywhere; }
 
 label, a {
   display: block;

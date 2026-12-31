@@ -18,6 +18,12 @@ export class MiniCart {
   protected readonly cart = inject(CartService);
   protected readonly open = signal(false);
 
+  protected toggle(): void {
+    // Hide the added-item popup without cancelling an available Undo.
+    if (!this.open() && this.cart.lastAdded()) this.cart.dismissConfirmation();
+    this.open.update(open => !open);
+  }
+
   protected closeIfOutside(event: Event): void {
     if (this.open() && !event.composedPath().includes(this.host.nativeElement)) {
       this.open.set(false);
