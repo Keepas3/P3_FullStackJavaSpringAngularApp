@@ -157,6 +157,8 @@ public class OrderService {
     void cancelLockedOrder(Order order) {
         requirePending(order);
         order.setStatus("Cancelled");
+        String email = order.getUser() == null ? order.getGuestEmail() : order.getUser().getEmail();
+        events.publishEvent(new CustomerEmail.Cancelled(email, order.getOrderId()));
         events.publishEvent(OrderEvent.create(order.getOrderId(), OrderEvent.Type.ORDER_CANCELLED));
     }
 }

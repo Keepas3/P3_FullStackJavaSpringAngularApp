@@ -18,6 +18,7 @@ public class CustomerEmail {
     private static final Logger log = LoggerFactory.getLogger(CustomerEmail.class);
 
     public record Registered(String email, String name) {}
+    public record Cancelled(String email, Long orderId) {}
 
     private final JavaMailSender mailSender;
     private final String from;
@@ -64,6 +65,19 @@ public class CustomerEmail {
                 %s%s
                 """, order.orderId(), order.total(),
                         pickupFormat.format(order.estimatedPickupTime()), frontendUrl, order.trackingPath()));
+    }
+
+    @TransactionalEventListener
+    public void confirmCancellation(Cancelled order) {
+        send(order.email(), "Order #" + order.orderId() + " cancelled", """
+                Your order has been cancelled.
+
+                Order number: #%d
+                No pickup or payment is needed.
+
+                Thank you,
+                %s
+                """.formatted(order.orderId(), appName));
     }
 
     private void send(String email, String subject, String body) {

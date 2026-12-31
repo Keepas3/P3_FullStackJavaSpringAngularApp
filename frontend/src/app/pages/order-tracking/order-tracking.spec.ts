@@ -78,6 +78,7 @@ describe('OrderTracking', () => {
         cancellation.flush(null, { status: 204, statusText: 'No Content' });
         fixture.detectChanges();
         expect(page.textContent).toContain('This order was cancelled');
+        expect(page.querySelector('.notice')?.textContent).toBe('Order #7 · Order cancelled');
         expect(page.textContent).not.toContain('Pay at the counter');
         expect(page.querySelector('button')).toBeNull();
         http.verify();
@@ -122,6 +123,7 @@ describe('OrderTracking', () => {
         http.expectOne({ method: 'DELETE', url: '/api/orders/7' }).flush(null);
         fixture.detectChanges();
         expect(page.textContent).toContain('This order was cancelled');
+        expect(page.querySelector('.notice')?.textContent).toBe('Order #7 · Order cancelled');
         http.verify();
     });
 

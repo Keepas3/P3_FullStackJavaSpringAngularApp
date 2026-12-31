@@ -6,6 +6,7 @@ import com.restaurant.repository.OrderActivityRepository;
 import com.restaurant.repository.MenuItemRepository;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.restaurant.service.AuthService;
+import com.restaurant.service.CustomerEmail;
 import com.restaurant.service.OrderPlaced;
 import com.restaurant.service.TrackingTokens;
 import org.junit.jupiter.api.BeforeEach;
@@ -90,6 +91,8 @@ class GuestTrackingApiTest {
         api.perform(delete(url).with(csrf())).andExpect(status().isConflict());
         track(guestToken(first)).andExpect(jsonPath("$.status").value("Cancelled"));
         track(guestToken(second)).andExpect(jsonPath("$.status").value("Pending"));
+        assertEquals(List.of(new CustomerEmail.Cancelled(first.email(), first.orderId())),
+                events.stream(CustomerEmail.Cancelled.class).toList());
         assertEquals(List.of(first.orderId()), events.stream(OrderEvent.class)
                 .filter(event -> event.type() == OrderEvent.Type.ORDER_CANCELLED)
                 .map(OrderEvent::orderId).toList());
