@@ -105,6 +105,19 @@ class OrderServiceTest {
     }
 
     @Test
+    void pickupTimeFollowsTheItemCountForNewAndEditedOrders() {
+        Order order = orders.placeOrder(customerId, request(8));
+        assertEquals(order.getOrderDate().plusSeconds(30 * 60), order.getEstimatedPickupTime());
+        var guest = guests.placeOrder(new GuestOrderRequest("visitor@example.com", request(8).items()));
+        assertEquals(guest.orderDate().plusSeconds(30 * 60), guest.estimatedPickupTime());
+
+        order.setOrderDate(order.getOrderDate().minusSeconds(60 * 60));
+        var before = java.time.Instant.now();
+        Order updated = orders.editOrder(customerId, order.getOrderId(), request(9));
+        assertFalse(updated.getEstimatedPickupTime().isBefore(before.plusSeconds(20 * 60)));
+    }
+
+    @Test
     void cancelledOrdersStayInCustomerHistory() {
         Long id = orders.placeOrder(customerId, request(1)).getOrderId();
         orders.cancelOrder(customerId, id);

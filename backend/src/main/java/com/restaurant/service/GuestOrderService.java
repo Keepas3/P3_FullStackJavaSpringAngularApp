@@ -2,7 +2,6 @@ package com.restaurant.service;
 
 import com.restaurant.event.OrderEvent;
 
-import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.NoSuchElementException;
@@ -25,7 +24,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class GuestOrderService {
 
-     private static final Duration PREPARATION_TIME = Duration.ofMinutes(20);
      private final OrderRepository orderRepository;
      private  final TrackingTokens trackingTokens;
      private final MenuItemRepository menuItemRepository;
@@ -68,7 +66,7 @@ public class GuestOrderService {
       order.setGuestEmail(request.email());
       order.setTrackingTokenHash(trackingTokens.hash(token));
       order.setTotalPrice(orderService.calculateTotal(quantities));
-      order.setEstimatedPickupTime(order.getOrderDate().plus(PREPARATION_TIME));
+      order.setEstimatedPickupTime(order.getOrderDate().plus(PickupEstimate.forQuantities(quantities.values())));
       orderRepository.save(order); 
 
 

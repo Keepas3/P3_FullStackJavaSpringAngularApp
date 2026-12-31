@@ -65,7 +65,7 @@
           </p>
         }
         <h2 class="pickup">Pickup details</h2>
-        <p>Pick up at the counter in about 20 minutes.</p>
+        <p>Pick up at the counter in about {{ cart.pickupMinutes() }} minutes.</p>
         <a routerLink="/cart">Return to cart</a>
       </section>
 
