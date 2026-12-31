@@ -2,6 +2,7 @@ package com.restaurant;
 
 import com.restaurant.event.OrderEvent;
 import com.restaurant.repository.OrderRepository;
+import com.restaurant.repository.OrderActivityRepository;
 import com.restaurant.repository.MenuItemRepository;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.restaurant.service.AuthService;
@@ -110,6 +111,24 @@ class GuestTrackingApiTest {
         api.perform(delete("/api/orders/track/{token}", guestToken(first)).with(csrf()))
                 .andExpect(status().isConflict());
         track(guestToken(first)).andExpect(jsonPath("$.status").value("Preparing"));
+    }
+
+    @Test
+    void activityRequiresTheMatchingPrivateLink(@Autowired OrderActivityRepository activity) throws Exception {
+        activity.record(OrderEvent.create(first.orderId(), OrderEvent.Type.ORDER_CREATED));
+        activity.record(OrderEvent.create(second.orderId(), OrderEvent.Type.ORDER_CREATED));
+        String path = "/api/orders/track/{token}/activity";
+
+        api.perform(get(path, guestToken(first)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].orderId").value(first.orderId()))
+                .andExpect(jsonPath("$[0].guestEmail").doesNotExist())
+                .andExpect(jsonPath("$[0].trackingTokenHash").doesNotExist());
+        api.perform(get(path, tokens.newToken())).andExpect(status().isNotFound());
+        api.perform(get(path, first.orderId())).andExpect(status().isNotFound());
+        api.perform(get("/api/orders/{id}/activity", first.orderId()).with(user("1")))
+                .andExpect(status().isNotFound());
     }
 
     @Test

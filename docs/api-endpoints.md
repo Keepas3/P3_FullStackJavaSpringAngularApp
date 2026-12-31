@@ -40,6 +40,17 @@ Guest checkout returns 409 for an email linked to an account. Sign in to continu
 
 An order accepts 1–50 entries. Each entry needs a numeric `itemId` and an integer `quantity` from 1 to 99. The server looks up prices in PostgreSQL.
 
+## Order activity
+
+| Method | Path | Who can read it |
+| --- | --- | --- |
+| GET | `/api/orders/{orderId}/activity` | The signed-in owner of that order |
+| GET | `/api/orders/track/{token}/activity` | Anyone with the matching private guest link |
+
+Both return a JSON array, newest change first. Each entry contains only `eventId`, `orderId`, `type` and `occurredAt`. See the [example event](order-events.md#message-format).
+
+An authorized order with no recorded events returns `200` and `[]`. The registered route returns `401` without a session. A different owner's order or an invalid guest link returns `404`.
+
 ## Example guest checkout
 
 For one double cheeseburger and two servings of fries, Angular sends this body to `POST /api/orders/guest`.
