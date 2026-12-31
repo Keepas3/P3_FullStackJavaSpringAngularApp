@@ -40,6 +40,7 @@ describe('App', () => {
 
     const accounts = TestBed.inject(AccountService);
     accounts.signIn('alex@example.com', 'test password').subscribe();
+    http.expectOne('/api/menu').flush([]);
     http.expectOne('/api/login').flush({ name: 'Alex Rivera', email: 'alex@example.com' });
     await fixture.whenStable();
     expect(link()).toBe('Account');

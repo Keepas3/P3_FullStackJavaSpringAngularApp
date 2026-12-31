@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { routes } from '../../app.routes';
 
 describe('Order edit feedback', () => {
@@ -25,8 +25,15 @@ describe('Order edit feedback', () => {
 
   afterEach(() => http.verify());
 
+  async function confirmSession() {
+    const request = await vi.waitFor(() => http.expectOne('/api/account'));
+    request.flush({ name: 'Sam', email: 'sam@example.com' });
+  }
+
   async function saveEdit() {
-    await harness.navigateByUrl('/orders/42/edit');
+    const navigation = harness.navigateByUrl('/orders/42/edit');
+    await confirmSession();
+    await navigation;
     http.expectOne('/api/orders/42').flush(order);
     http.expectOne('/api/menu').flush([{ itemId: 4, name: 'Fries', price: 3.5 }]);
     harness.detectChanges();
@@ -39,8 +46,9 @@ describe('Order edit feedback', () => {
     return http.expectOne({ method: 'PUT', url: '/api/orders/42' });
   }
 
-  function loadAccount() {
-    http.expectOne('/api/account').flush({ name: 'Sam', email: 'sam@example.com' });
+  async function loadAccount() {
+    await confirmSession();
+    await harness.fixture.whenStable();
     harness.detectChanges();
     http.expectOne('/api/orders').flush([order]);
     harness.detectChanges();
@@ -50,8 +58,7 @@ describe('Order edit feedback', () => {
     const request = await saveEdit();
     expect(request.request.body.items).toEqual([{ itemId: 4, quantity: 2 }]);
     request.flush({ ...order, totalPrice: 7, items: [{ ...order.items[0], quantity: 2 }] });
-    await harness.fixture.whenStable();
-    loadAccount();
+    await loadAccount();
     expect(harness.routeNativeElement?.querySelector('[role="status"]')?.textContent)
       .toContain('Order #42 updated successfully.');
   });
@@ -65,8 +72,9 @@ describe('Order edit feedback', () => {
   });
 
   it('shows no confirmation on a normal account visit', async () => {
-    await harness.navigateByUrl('/account');
-    loadAccount();
+    const navigation = harness.navigateByUrl('/account');
+    await loadAccount();
+    await navigation;
     expect(harness.routeNativeElement?.textContent).not.toContain('updated successfully');
   });
 });
