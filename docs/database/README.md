@@ -97,6 +97,6 @@ PostgreSQL generates each BIGINT primary key. All fields are required unless mar
 
 - The database allows one row per `(order_id, item_id)` pair. The service combines repeated items by adding their quantities.
 - New orders start as `Pending`. The other allowed statuses are `Preparing`, `Ready for pickup`, `Completed` and `Cancelled`.
-- The backend allows only the signed-in owner to edit or cancel a pending order. Cancelling changes its status and keeps the order in history.
+- Only the signed-in owner can edit a pending order. A signed-in owner or a guest with the matching private link can cancel their pending order. Cancelling changes its status and keeps the order in history.
 
 [How the app works](../architecture.md) · [API requests and responses](../api-endpoints.md)

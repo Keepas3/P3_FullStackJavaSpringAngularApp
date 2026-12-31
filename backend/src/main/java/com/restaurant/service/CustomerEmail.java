@@ -60,7 +60,7 @@ public class CustomerEmail {
                 Total: $%.2f (pay at the counter)
                 Estimated pickup: %s
 
-                Track your order (keep this link private):
+                Track your order or cancel while pending (keep this link private):
                 %s%s
                 """, order.orderId(), order.total(),
                         pickupFormat.format(order.estimatedPickupTime()), frontendUrl, order.trackingPath()));

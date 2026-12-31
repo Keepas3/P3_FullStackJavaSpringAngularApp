@@ -33,6 +33,7 @@ Guest checkout returns 409 for an email linked to an account. Sign in to continu
 | GET | `/api/orders/track/{token}` | Anyone with the private link | Token from the guest email | 200 · Matching order |
 | POST | `/api/orders` | Signed in | `items` | 201 · Order receipt |
 | GET | `/api/orders` | Signed in | No body | 200 · Customer's orders, newest first |
+| DELETE | `/api/orders/track/{token}` | Anyone with the private guest link | Token from the guest email | 204 · Pending order cancelled. Invalid links return 404 and non-pending orders return 409. |
 | GET | `/api/orders/{orderId}` | Owner | Order ID in path | 200 · Order details |
 | PUT | `/api/orders/{orderId}` | Owner of a pending order | Full replacement `items` list | 200 · Updated order and total |
 | DELETE | `/api/orders/{orderId}` | Owner of a pending order | Order ID in path | 204 · Order cancelled, no response body |

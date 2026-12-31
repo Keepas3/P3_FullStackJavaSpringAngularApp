@@ -87,6 +87,13 @@ public class GuestOrderService {
       return OrderResponse.from(order);
     }
 
+    @Transactional
+    public void cancel(String token) {
+        Order order = orderRepository.findForUpdateByTrackingTokenHashAndUserIsNull(trackingTokens.hash(token))
+                .orElseThrow(() -> new NoSuchElementException("Order not found"));
+        orderService.cancelLockedOrder(order);
+    }
+
      @Transactional(readOnly = true)
      public OrderResponse track(String token) {
         return orderRepository.findByTrackingTokenHash(trackingTokens.hash(token))

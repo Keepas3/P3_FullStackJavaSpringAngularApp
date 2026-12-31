@@ -1,6 +1,9 @@
 package com.restaurant;
 
+import com.restaurant.event.OrderEvent;
+import com.restaurant.repository.OrderRepository;
 import com.restaurant.repository.MenuItemRepository;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.restaurant.service.AuthService;
 import com.restaurant.service.OrderPlaced;
 import com.restaurant.service.TrackingTokens;
@@ -35,6 +38,8 @@ class GuestTrackingApiTest {
     @Autowired private TrackingTokens tokens;
     @Autowired private AuthService accounts;
     @Autowired private MenuItemRepository menu;
+
+    @Autowired private OrderRepository orders;
 
     private OrderPlaced first;
     private OrderPlaced second;
@@ -74,6 +79,37 @@ class GuestTrackingApiTest {
                 .andExpect(jsonPath("$.orderId").doesNotExist())
                 .andExpect(jsonPath("$.items").doesNotExist())
                 .andExpect(jsonPath("$.totalPrice").doesNotExist());
+    }
+
+    @Test
+    void guestCanCancelOnlyTheLinkedOrderOnce() throws Exception {
+        String url = "/api/orders/track/" + guestToken(first);
+        api.perform(delete(url)).andExpect(status().isForbidden());
+        api.perform(delete(url).with(csrf())).andExpect(status().isNoContent());
+        api.perform(delete(url).with(csrf())).andExpect(status().isConflict());
+        track(guestToken(first)).andExpect(jsonPath("$.status").value("Cancelled"));
+        track(guestToken(second)).andExpect(jsonPath("$.status").value("Pending"));
+        assertEquals(List.of(first.orderId()), events.stream(OrderEvent.class)
+                .filter(event -> event.type() == OrderEvent.Type.ORDER_CANCELLED)
+                .map(OrderEvent::orderId).toList());
+    }
+
+    @Test
+    void invalidLinksAndOrderNumbersCannotCancel() throws Exception {
+        for (String token : List.of(tokens.newToken(), tokens.hash(guestToken(first)), first.orderId().toString())) {
+            api.perform(delete("/api/orders/track/{token}", token).with(csrf()))
+                    .andExpect(status().isNotFound());
+        }
+        api.perform(delete("/api/orders/{id}", first.orderId()).with(csrf())).andExpect(status().isUnauthorized());
+        track(guestToken(first)).andExpect(jsonPath("$.status").value("Pending"));
+    }
+
+    @Test
+    void cannotCancelAfterPreparationStarts() throws Exception {
+        orders.findById(first.orderId()).orElseThrow().setStatus("Preparing");
+        api.perform(delete("/api/orders/track/{token}", guestToken(first)).with(csrf()))
+                .andExpect(status().isConflict());
+        track(guestToken(first)).andExpect(jsonPath("$.status").value("Preparing"));
     }
 
     @Test

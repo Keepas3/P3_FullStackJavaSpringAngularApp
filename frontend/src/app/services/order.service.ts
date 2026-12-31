@@ -53,6 +53,10 @@ export class OrderService {
     return this.http.get<OrderResponse>(`/api/orders/${encodeURIComponent(orderId)}`);
   }
   
+  cancelGuestOrder(token: string) {
+    return this.http.delete<void>(`/api/orders/track/${encodeURIComponent(token)}`);
+  }
+
   trackGuestOrder(token: string): Observable<OrderResponse> {
     return this.http.get<OrderResponse>(`/api/orders/track/${encodeURIComponent(token)}`);
   }

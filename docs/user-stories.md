@@ -8,7 +8,7 @@
 
 ## Guests
 5. As a guest, I want to check out with my email, so that I do not need an account.
-6. As a guest, I want a private tracking link by email, so that I can check my order status.
+6. As a guest, I want a private tracking link by email, so that I can check my order status and cancel while it is pending.
 
 ## Registered customers
 7. As a new customer, I want to create an account, so that my details and orders are saved.

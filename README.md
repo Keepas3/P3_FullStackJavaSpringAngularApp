@@ -9,7 +9,7 @@ Customers can order ahead for pickup and pay at the counter. They can check out 
 - Browse featured favorites and a combo on the home page, or filter the full menu by category.
 - Change quantities, remove items and undo a cleared cart. The cart stays saved after a refresh.
 - Review the total and place a pickup order. Spring Boot calculates the final total using menu prices from PostgreSQL.
-- Check out as a guest with an email address and open a private tracking link from the receipt. If you already have an account, sign in to keep the order in your history.
+- Check out as a guest with an email address and use the private receipt link to track your order or cancel it while pending. If you already have an account, sign in to keep the order in your history.
 - Create an account, get a welcome email and manage your profile. You can track orders from your receipts and edit or cancel pending orders.
 
 ## Run it locally

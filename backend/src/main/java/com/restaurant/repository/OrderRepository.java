@@ -20,6 +20,9 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     @EntityGraph(attributePaths = {"items", "items.menuItem"})
     Optional<Order> findByOrderIdAndUser_UserId(Long orderId, Long userId);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<Order> findForUpdateByTrackingTokenHashAndUserIsNull(String trackingTokenHash);
+
     @EntityGraph(attributePaths = {"items", "items.menuItem"})
     Optional<Order> findByTrackingTokenHash(String trackingTokenHash);
 }

@@ -5,7 +5,7 @@ import { ActivatedRoute, convertToParamMap, ParamMap, provideRouter } from '@ang
 import { BehaviorSubject } from 'rxjs';
 import { OrderTracking } from './order-tracking';
 
-describe('OrderTracking with a guest link', () => {
+describe('OrderTracking', () => {
     const order = {
         orderId: 7, status: 'Pending', totalPrice: 3.50,
         orderDate: '2026-12-30T14:00:00Z', estimatedPickupTime: '2026-12-30T14:20:00Z',
@@ -39,8 +39,81 @@ describe('OrderTracking with a guest link', () => {
             else pending.flush(null, { status, statusText: 'Test response' });
             fixture.detectChanges();
         };
-        return { fixture, http, page, reply };
+        const click = (text: string) => {
+            const button = Array.from(page.querySelectorAll('button')).find(b => b.textContent.trim() === text);
+            expect(button).toBeDefined();
+            button!.click();
+            fixture.detectChanges();
+        };
+        return { fixture, http, page, reply, click };
     }
+
+    it('requires confirmation and keeps the order when the guest backs out', () => {
+        const { reply, click, http, page } = open('private');
+        reply('private');
+        click('Cancel order');
+        click('Keep order');
+        expect(page.textContent).toContain('Order received');
+        http.verify();
+    });
+
+    it('cancels once and ignores stale status checks', () => {
+        const { reply, click, http, page, fixture } = open('private');
+        reply('private');
+        click('Cancel order');
+        vi.advanceTimersByTime(30_000);
+        const stale = http.expectOne({ method: 'GET', url: '/api/orders/track/private' });
+        click('Yes, cancel order');
+        expect(stale.cancelled).toBe(true);
+        const cancellation = http.expectOne({ method: 'DELETE', url: '/api/orders/track/private' });
+        expect(page.querySelector('button')?.disabled).toBe(true);
+        vi.advanceTimersByTime(30_000);
+        cancellation.flush(null, { status: 204, statusText: 'No Content' });
+        fixture.detectChanges();
+        expect(page.textContent).toContain('This order was cancelled');
+        expect(page.textContent).not.toContain('Pay at the counter');
+        expect(page.querySelector('button')).toBeNull();
+        http.verify();
+    });
+
+    it('refreshes the status if preparation started while confirming', () => {
+        const { reply, click, http, page, fixture } = open('private');
+        reply('private');
+        click('Cancel order');
+        click('Yes, cancel order');
+        http.expectOne('/api/orders/track/private').flush(null, { status: 409, statusText: 'Conflict' });
+        http.expectOne('/api/orders/track/private').flush({ ...order, status: 'Preparing' });
+        fixture.detectChanges();
+        expect(page.textContent).toContain('no longer pending');
+        expect(page.querySelector('button')).toBeNull();
+        http.verify();
+    });
+
+    it('allows retry after a temporary failure', () => {
+        const { reply, click, http, page, fixture } = open('private');
+        reply('private');
+        click('Cancel order');
+        click('Yes, cancel order');
+        http.expectOne('/api/orders/track/private').flush(null, { status: 503, statusText: 'Unavailable' });
+        fixture.detectChanges();
+        expect(page.textContent).toContain('Please try again');
+        expect(page.querySelector('button')?.disabled).toBe(false);
+        http.verify();
+    });
+
+    it('uses the existing account endpoint for a signed-in tracking page', () => {
+        const { click, http, fixture, page } = open('private');
+        link.next(convertToParamMap({ orderId: '7' }));
+        vi.advanceTimersByTime(0);
+        http.expectOne({ method: 'GET', url: '/api/orders/7' }).flush(order);
+        fixture.detectChanges();
+        click('Cancel order');
+        click('Yes, cancel order');
+        http.expectOne({ method: 'DELETE', url: '/api/orders/7' }).flush(null);
+        fixture.detectChanges();
+        expect(page.textContent).toContain('This order was cancelled');
+        http.verify();
+    });
 
     function expectNoOrderData(page: HTMLElement) {
         expect(page.textContent).not.toContain('Order #7');

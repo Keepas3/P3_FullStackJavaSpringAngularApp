@@ -93,7 +93,8 @@ public class OrderService {
 
     @Transactional
     public Order editOrder(Long userId, Long orderId, OrderRequest request) {
-        Order order = pendingOrder(userId, orderId);
+        Order order = lockedOrder(userId, orderId);
+        requirePending(order);
         lines.deleteAll(order.getItems());
         lines.flush();
         order.getItems().clear();
@@ -122,18 +123,26 @@ public class OrderService {
         return order;
     }
 
-    private Order pendingOrder(Long userId, Long orderId) {
-        Order order = orderRepository.findForUpdateByOrderIdAndUser_UserId(orderId, userId)
+    private Order lockedOrder(Long userId, Long orderId) {
+        return orderRepository.findForUpdateByOrderIdAndUser_UserId(orderId, userId)
                 .orElseThrow(() -> new NoSuchElementException("Order not found"));
+    }
+
+    private void requirePending(Order order) {
         if (!"Pending".equals(order.getStatus())) {
             throw new IllegalStateException("Only pending orders can be changed");
         }
-        return order;
     }
 
     @Transactional
     public void cancelOrder(Long userId, Long orderId) {
-        pendingOrder(userId, orderId).setStatus("Cancelled");
-        events.publishEvent(OrderEvent.create(orderId, OrderEvent.Type.ORDER_CANCELLED));
+        cancelLockedOrder(lockedOrder(userId, orderId));
+    }
+
+    // Both checkout paths lock the matching order before checking its status.
+    void cancelLockedOrder(Order order) {
+        requirePending(order);
+        order.setStatus("Cancelled");
+        events.publishEvent(OrderEvent.create(order.getOrderId(), OrderEvent.Type.ORDER_CANCELLED));
     }
 }
