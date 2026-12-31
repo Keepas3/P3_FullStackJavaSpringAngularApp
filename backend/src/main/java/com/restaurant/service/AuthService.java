@@ -1,6 +1,5 @@
 package com.restaurant.service;
 
-import com.restaurant.dto.LoginRequest;
 import com.restaurant.model.User;
 import com.restaurant.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
