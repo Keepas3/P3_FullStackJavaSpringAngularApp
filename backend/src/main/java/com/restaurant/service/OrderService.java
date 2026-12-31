@@ -6,7 +6,6 @@ import com.restaurant.dto.OrderRequest;
 import com.restaurant.model.OrderItem;
 import com.restaurant.repository.OrderItemRepository;
 import com.restaurant.repository.UserRepository;
-import java.time.Duration;
 import java.util.LinkedHashMap;
 import com.restaurant.model.MenuItem;
 import com.restaurant.model.Order;
@@ -17,6 +16,8 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
@@ -83,8 +84,7 @@ public class OrderService {
     public Order placeOrder(Long userId, OrderRequest request) {
         Order order = new Order();
         order.setUser(users.findById(userId).orElseThrow());
-        order.setEstimatedPickupTime(order.getOrderDate().plus(Duration.ofMinutes(20)));
-        Order saved = saveItems(order, request);
+        Order saved = saveItems(order, request, Map.of());
         events.publishEvent(new OrderPlaced(saved.getUser().getEmail(), saved.getOrderId(),
                 saved.getTotalPrice(), saved.getEstimatedPickupTime(), "/orders/" + saved.getOrderId()));
         events.publishEvent(OrderEvent.create(saved.getOrderId(), OrderEvent.Type.ORDER_CREATED));
@@ -95,15 +95,20 @@ public class OrderService {
     public Order editOrder(Long userId, Long orderId, OrderRequest request) {
         Order order = lockedOrder(userId, orderId);
         requirePending(order);
+        // Remember the old quantities to tell whether this edit adds anything.
+        Map<Long, Integer> previous = new LinkedHashMap<>();
+        for (OrderItem line : order.getItems()) {
+            previous.merge(line.getMenuItem().getItemId(), line.getQuantity(), Integer::sum);
+        }
         lines.deleteAll(order.getItems());
         lines.flush();
         order.getItems().clear();
-        saveItems(order, request);
+        saveItems(order, request, previous);
         events.publishEvent(OrderEvent.create(orderId, OrderEvent.Type.ORDER_UPDATED));
         return order;
     }
 
-    private Order saveItems(Order order, OrderRequest request) {
+    private Order saveItems(Order order, OrderRequest request, Map<Long, Integer> previous) {
         Map<Long, Integer> quantities = new LinkedHashMap<>();
         for (var item : request.items()) {
             if (quantities.merge(item.itemId(), item.quantity(), Integer::sum) > 99) {
@@ -111,6 +116,15 @@ public class OrderService {
             }
         }
         order.setTotalPrice(calculateTotal(quantities));
+        Duration preparation = PickupEstimate.forQuantities(quantities.values());
+        if (order.getOrderId() == null) {
+            order.setEstimatedPickupTime(order.getOrderDate().plus(preparation));
+        } else {
+            boolean itemsAdded = quantities.entrySet().stream()
+                    .anyMatch(entry -> entry.getValue() > previous.getOrDefault(entry.getKey(), 0));
+            order.setEstimatedPickupTime(PickupEstimate.afterEdit(order.getOrderDate(),
+                    order.getEstimatedPickupTime(), preparation, itemsAdded, Instant.now()));
+        }
         orderRepository.save(order);
         for (MenuItem item : menuItemRepository.findAllById(quantities.keySet())) {
             OrderItem line = new OrderItem();

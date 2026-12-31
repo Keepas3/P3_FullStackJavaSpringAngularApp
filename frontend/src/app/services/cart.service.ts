@@ -18,6 +18,10 @@ export class CartService {
   readonly itemCount = computed(() =>
     this.items().reduce((count, line) => count + line.quantity, 0)
   );
+  // Keep in step with PickupEstimate.java, which sets the time saved on the order.
+  readonly pickupMinutes = computed(() =>
+    Math.min(60, 20 + Math.max(0, this.itemCount() - 3) * 2)
+  );
   readonly total = computed(() =>
     this.items().reduce(
       (cents, line) => cents + Math.round(line.item.price * 100) * line.quantity, 0
