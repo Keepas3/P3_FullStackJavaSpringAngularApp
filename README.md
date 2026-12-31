@@ -39,3 +39,14 @@ Angular, TypeScript and RxJS handle the pages, cart and API calls. The Java back
 | [Contributing](CONTRIBUTING.md) | How our four-person team uses issues, branches and pull requests |
 
 Apache Kafka is a stretch goal. You can run the full local setup without it.
+
+## Team Contributions
+
+All four team members contributed to frontend and backend development, testing and project collaboration.
+
+| Team Member | Contributions |
+|-------------|---------------|
+| Diego Medina | Project setup, database entities and services, homepage, cart functionality, checkout, API integration and testing. |
+| Meetkumar Patel | Database schema, Flyway migrations, navigation, account management, order history, editing, cancellation and tracking. |
+| Jonathan Qu | Angular routing, TypeScript models, login and registration pages, authentication APIs and Spring Security. |
+| Bryan Fung | Menu API, category filtering, menu page integration, shopping cart layout and empty cart styling. |
