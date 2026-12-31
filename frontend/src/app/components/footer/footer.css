@@ -43,9 +43,6 @@ p, address {
   color: var(--border);
 }
 
-a { color: inherit; text-underline-offset: 3px; }
-a:hover, a:focus-visible { color: var(--surface); }
-
 .fine-print {
   display: block;
   text-align: center;

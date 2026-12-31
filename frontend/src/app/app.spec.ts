@@ -145,8 +145,12 @@ describe('App', () => {
     TestBed.inject(HttpTestingController).expectOne('/api/menu').flush(menu);
     await fixture.whenStable();
     expect(page.querySelector('footer .details')?.textContent).toContain('Opening hours');
-    expect(page.querySelector('footer .details a[href^="tel:"]')).not.toBeNull();
     const footer = page.querySelector('footer')!;
+    expect(footer.textContent).toContain('000 Pickle Parade');
+    expect(footer.textContent).toContain('Fryville, ZZ 00000');
+    expect(footer.textContent).toContain('hello@restaurant.invalid');
+    expect(footer.querySelectorAll('address')[1].textContent.trim()).toMatch(/^00000\s/);
+    expect(footer.querySelector('a[href^="tel:"], a[href^="mailto:"]')).toBeNull();
     expect(footer.querySelector('nav, button')).toBeNull();
     page.querySelector<HTMLButtonElement>('.cart-link')!.click();
     await fixture.whenStable();
