@@ -1,12 +1,90 @@
-import { Component, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, inject, signal } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { Observable, switchMap } from 'rxjs';
+import { User } from '../../models/user.model';
+import { AuthService } from '../../services/auth.service';
+import { CartService } from '../../services/cart.service';
 
 @Component({
   selector: 'app-login-register',
-  imports: [RouterLink],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './login-register.html',
   styleUrl: './login-register.css',
 })
 export class Login {
+  private readonly auth = inject(AuthService);
+  private readonly cart = inject(CartService);
+  private readonly router = inject(Router);
+
   readonly mode = signal<'login' | 'register'>('login');
+  protected readonly submitting = signal(false);
+  protected readonly error = signal('');
+
+  protected readonly loginForm = new FormGroup({
+    email: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.email],
+    }),
+    password: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+  });
+
+  protected readonly registerForm = new FormGroup({
+    name: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.pattern(/\S/), Validators.maxLength(100)],
+    }),
+    email: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.email, Validators.maxLength(254)],
+    }),
+    password: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.minLength(8), Validators.maxLength(72)],
+    }),
+  });
+
+  protected setMode(mode: 'login' | 'register'): void {
+    this.mode.set(mode);
+    this.error.set('');
+  }
+
+  protected signIn(): void {
+    if (this.loginForm.invalid) {
+      this.error.set('Enter your email and password.');
+      return;
+    }
+    const { email, password } = this.loginForm.getRawValue();
+    this.submit(this.auth.login(email, password), 'Email or password is incorrect.');
+  }
+
+  protected createAccount(): void {
+    if (this.registerForm.invalid) {
+      this.error.set('Enter your name, a valid email and a password of 8 to 72 characters.');
+      return;
+    }
+    const { name, email, password } = this.registerForm.getRawValue();
+    // registering doesn't sign the user in, so log in right after
+    const request = this.auth.register(name, email, password).pipe(
+      switchMap(() => this.auth.login(email, password)),
+    );
+    this.submit(request, 'Check your details and try again.');
+  }
+
+  private submit(request: Observable<User>, badRequestMessage: string): void {
+    if (this.submitting()) return;
+    this.error.set('');
+    this.submitting.set(true);
+
+    request.subscribe({
+      next: () => this.router.navigate([this.cart.itemCount() ? '/checkout' : '/account']),
+      error: (response: HttpErrorResponse) => {
+        this.submitting.set(false);
+        if (response.status === 400) this.error.set(badRequestMessage);
+        else if (response.status === 409) this.error.set('An account with that email already exists.');
+        else this.error.set('Something went wrong. Try again.');
+      },
+    });
+  }
 }
