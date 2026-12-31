@@ -12,6 +12,9 @@
         <p role="alert">We could not load your account. Refresh the page to try again.</p>
     }
     @else {
+        @if (updatedOrderId) {
+            <p role="status">Order #{{ updatedOrderId }} updated successfully.</p>
+        }
         <div class="layout">
             <form class="details" novalidate [formGroup]="form" (ngSubmit)="save()">
                 <h2>Personal information</h2>

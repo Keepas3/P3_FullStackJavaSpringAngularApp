@@ -98,7 +98,7 @@ export class EditOrder {
     this.error.set('');
     const items = this.lines().map(({ itemId, quantity }) => ({ itemId, quantity }));
     this.orders.updateOrder(order.orderId, items).subscribe({
-      next: () => this.router.navigate(['/account']),
+      next: () => this.router.navigate(['/account'], { info: { updatedOrderId: order.orderId } }),
       error: (response: HttpErrorResponse) => {
         this.saving.set(false);
         if (response.status === 401) this.state.set('signed-out');

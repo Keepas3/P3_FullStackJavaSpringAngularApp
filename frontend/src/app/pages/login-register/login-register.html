@@ -10,7 +10,8 @@
             role="tab"
             [attr.aria-selected]="mode() === 'login'"
             [class.active]="mode() === 'login'"
-            (click)="mode.set('login')"
+            [disabled]="submitting()"
+            (click)="setMode('login')"
           >
             Sign in
           </button>
@@ -19,41 +20,65 @@
             role="tab"
             [attr.aria-selected]="mode() === 'register'"
             [class.active]="mode() === 'register'"
-            (click)="mode.set('register')"
+            [disabled]="submitting()"
+            (click)="setMode('register')"
           >
             Create account
           </button>
         </div>
   
-        @if (mode() === 'login') {
-          <form [formGroup] = "loginForm" (ngSubmit) = "signIn()">
-            <label>
-              Email address
-              <input type="email" formControlName="email" name="email" autocomplete="email" placeholder="monica@example.com" />
-            </label>
-            <label>
-              Password
-              <input type="password" formControlName="password" name="password" autocomplete="current-password" />
-            </label>
-            <button class="primary" type="submit" [disabled]="submitting()">Sign in and continue</button>
-          </form>
-        } @else {
-          <form [formGroup] = "registerForm" (ngSubmit)= "createAccount()">
+
+        @let registering = mode() === 'register';
+        @let form = registering ? registerForm : loginForm;
+        @let email = form.controls.email;
+        @let password = form.controls.password;
+        @let invalidEmail = email.touched && email.invalid;
+        @let invalidPassword = password.touched && password.invalid;
+
+        <form [formGroup]="form" (ngSubmit)="registering ? createAccount() : signIn()" novalidate>
+          @if (registering) {
+            @let name = registerForm.controls.name;
+            @let invalidName = name.touched && name.invalid;
             <label>
               Pickup name
-              <input type="text" formControlName="name" name="name" autocomplete="name" placeholder="Monica Geller" />
+              <input type="text" [formControl]="name" name="name" autocomplete="name" placeholder="Monica Geller"
+                     [attr.aria-invalid]="invalidName" [attr.aria-describedby]="invalidName ? 'name-error' : null" />
+              @if (invalidName) {
+                <span class="error" id="name-error" role="alert">
+                  {{ name.hasError('maxlength') ? 'Use 100 characters or fewer.' : 'Enter a pickup name.' }}
+                </span>
+              }
             </label>
-            <label>
-              Email address
-              <input type="email" formControlName="email" name="email" autocomplete="email" placeholder="monica@example.com" />
-            </label>
-            <label>
-              Password
-              <input type="password" formControlName="password" name="password" autocomplete="new-password" />
-            </label>
-            <button class="primary" type="submit" [disabled]="submitting()">Create account and continue</button>
-          </form>
-        }
+          }
+          <label>
+            Email address
+            <input type="email" [formControl]="email" name="email" autocomplete="email" placeholder="monica@example.com"
+                   [attr.aria-invalid]="invalidEmail" [attr.aria-describedby]="invalidEmail ? 'email-error' : null" />
+            @if (invalidEmail) {
+              <span class="error" id="email-error" role="alert">
+                {{ email.hasError('duplicate') ? 'An account with that email already exists.' : 'Enter a valid email address.' }}
+              </span>
+            }
+          </label>
+          <label>
+            Password
+            <input type="password" [formControl]="password" name="password"
+                   [attr.autocomplete]="registering ? 'new-password' : 'current-password'"
+                   [attr.aria-invalid]="invalidPassword" [attr.aria-describedby]="invalidPassword ? 'password-error' : null" />
+            @if (invalidPassword) {
+              <span class="error" id="password-error" role="alert">
+                @if (password.hasError('required') || password.hasError('pattern')) {
+                  Enter a password.
+                } @else {
+                  {{ registering ? 'Use 8 to 72 characters.' : 'Use 72 characters or fewer.' }}
+                }
+              </span>
+            }
+          </label>
+          <button class="primary" type="submit" [disabled]="submitting()">
+            {{ registering ? 'Create account and continue' : 'Sign in and continue' }}
+          </button>
+        </form>
         @if (error()) {
           <p class="error" role="alert">{{ error() }}</p>
         }
