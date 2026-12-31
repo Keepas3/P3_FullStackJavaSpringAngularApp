@@ -36,7 +36,7 @@ Open the [restaurant](http://localhost:4300) and [Mailpit](http://localhost:8125
 | Backend | Spring Boot handles sign-in, checkout, order tracking and emails. |
 | PostgreSQL | Flyway loads 26 menu items. A Docker volume keeps your data between runs. |
 | Mailpit | Captures welcome emails and order receipts for local testing. |
-| Kafka | Runs a single broker at `kafka:9092` inside Docker. Order event processing is a separate stretch goal. |
+| Kafka | Spring Boot sets up the [order-events topic](docs/order-events.md) on the Docker broker at `kafka:9092`. Publishing and processing orders come next. |
 
 Run `docker compose ps` to check all five services or `docker compose logs --tail=50 backend` to troubleshoot startup. After pulling code changes, repeat the build command above.
 

@@ -10,7 +10,7 @@ docker compose exec postgres psql -U restaurant_app -d restaurant -c "SELECT cou
 docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list
 ```
 
-Expect five healthy services and 26 menu items on a new database. An empty topic list is normal before a producer creates a topic. Try both checkout paths below. Refresh a tracking link to check that it still opens. To check persistence, run `docker compose down`, then `docker compose up -d --wait` and sign back in to see your orders.
+Expect five healthy services and 26 menu items on a new database. Look for `order-events` in the topic list. The [order event guide](order-events.md) explains the format. Try both checkout paths below. Refresh a tracking link to check that it still opens. To check persistence, run `docker compose down`, then `docker compose up -d --wait` and sign back in to see your orders.
 
 ## Automated checks
 
