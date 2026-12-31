@@ -3,7 +3,7 @@
 }
 
 .nav-bar {
-    border-bottom: 1px solid #d9d9d9;
+    border-bottom: 1px solid var(--divider);
     background: var(--surface);
 }
 
@@ -20,14 +20,14 @@
 }
 
 a {
-    color: #1f1f1f;
+    color: var(--text);
     font-size: clamp(16px, 1vw, 18px);
     font-weight: 600;
     text-decoration: none;
 }
 
 a:focus-visible {
-    outline: 2px solid #1f1f1f;
+    outline: 2px solid var(--text);
     outline-offset: 4px;
 }
 
@@ -48,12 +48,12 @@ a:focus-visible {
 }
 
 .page-links a {
-    color: #5f5f5f;
+    color: var(--muted);
 }
 
 .page-links a:hover, 
 .page-links a.active {
-    color: #1f1f1f;
+    color: var(--text);
     text-decoration: underline;
     text-underline-offset: 4px;
 }
@@ -66,6 +66,34 @@ a:focus-visible {
 .user-link:hover {
     text-decoration: underline;
     text-underline-offset: 4px;
+}
+
+.theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--control-radius);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+}
+
+.theme-toggle:hover {
+    background: var(--secondary-hover);
+}
+
+.theme-toggle:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 4px;
+}
+
+.theme-toggle svg {
+    width: 20px;
+    height: 20px;
 }
 
 @media (max-width: 720px) {
@@ -95,7 +123,12 @@ a:focus-visible {
     }
 }
 
-@media (max-width: 360px) {
+@media (max-width: 420px) {
     .nav, .user-links { column-gap: 8px; }
-    .brand { font-size: 22px; }
+    .theme-toggle { width: 32px; border-color: transparent; }
+}
+
+@media (max-width: 360px) {
+    .nav, .user-links { column-gap: 6px; }
+    .brand { font-size: 20px; }
 }

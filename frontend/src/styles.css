@@ -1,5 +1,6 @@
 /* Shared colors and dimensions */
 :root {
+  color-scheme: light;
   --text: #202020;
   --muted: #606060;
   --surface: #fff;
@@ -8,16 +9,37 @@
   --error: #a12424;
   --primary-hover: #404040;
   --secondary-hover: #f4f4f4;
+  --banner-bg: #202020;
+  --banner-text: #fff;
+  --banner-muted: #ccc;
+  --banner-line: #404040;
   --page-width: 2048px;
   --page-gutter: clamp(24px, 4vw, 64px);
   --control-radius: 8px;
   --panel-padding: 28px;
 }
 
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --text: #f2f2f2;
+  --muted: #b3b3b3;
+  --surface: #161616;
+  --border: #555;
+  --divider: #333;
+  --error: #ff9b9b;
+  --primary-hover: #d6d6d6;
+  --secondary-hover: #262626;
+  --banner-bg: #2c2c2c;
+  --banner-text: #f2f2f2;
+  --banner-muted: #bbb;
+  --banner-line: #484848;
+}
+
 body {
   margin: 0;
   font-family: system-ui, sans-serif;
   background: var(--surface);
+  color: var(--text);
 }
 
 /* Share spare height above and below short pages. Long pages scroll normally. */

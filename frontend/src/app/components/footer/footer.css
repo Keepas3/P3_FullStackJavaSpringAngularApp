@@ -1,6 +1,6 @@
 footer {
-  background: var(--text);
-  color: var(--surface);
+  background: var(--banner-bg);
+  color: var(--banner-text);
 }
 
 .content {
@@ -40,19 +40,19 @@ p, address {
   font-size: 15px;
   font-style: normal;
   line-height: 1.4;
-  color: var(--border);
+  color: var(--banner-muted);
 }
 
 a { color: inherit; text-underline-offset: 3px; }
-a:hover, a:focus-visible { color: var(--surface); }
+a:hover, a:focus-visible { color: var(--banner-text); }
 
 .fine-print {
   display: block;
   text-align: center;
-  border-top: 1px solid var(--primary-hover);
+  border-top: 1px solid var(--banner-line);
   margin-top: 12px;
   padding-top: 9px;
-  color: var(--border);
+  color: var(--banner-muted);
   font-size: 12px;
 }
 
