@@ -62,7 +62,7 @@ The manual setup works without Docker or Kafka. Use JDK 21, PostgreSQL, Node.js 
 
 With Docker Compose, Spring Boot saves each order change in PostgreSQL first. After the transaction commits, a background producer sends the change to the `order-events` topic. A separate consumer saves the change in PostgreSQL so the [Order Activity API](docs/api-endpoints.md#order-activity) can show the order’s history. Checkout and confirmation emails work independently of Kafka.
 
-Solid arrows show what works today. Dashed arrows show planned features.
+Open **Track order** from your account or use the private link in a guest receipt. The activity feed shows the newest changes first. While the page stays open, Angular checks for updates every 30 seconds and briefly announces new events.
 
 ```mermaid
 flowchart TD
@@ -75,7 +75,8 @@ flowchart TD
     Consumer --> Logs[Backend logs]
     Consumer --> History[(PostgreSQL order_activity)]
     History --> Activity[Order Activity API]
-    Activity -.-> Notifications[In-app notifications]
+    Activity --> Feed[Angular order activity feed]
+    Feed --> Notifications[In-app notifications]
 ```
 
 For example, if a customer adds fries to order #42, the producer sends an `ORDER_UPDATED` event for that order. The message includes the event ID, order ID, action and time. Email addresses and private tracking links stay out of Kafka.

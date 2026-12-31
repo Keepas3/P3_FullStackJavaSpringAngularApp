@@ -1,3 +1,4 @@
+import { OrderActivityFeed } from './order-activity-feed';
 import { CurrencyPipe, DatePipe } from "@angular/common";
 import { Component, inject, signal } from "@angular/core";
 import { ActivatedRoute, RouterLink } from "@angular/router";
@@ -12,13 +13,14 @@ const STEPS = ['Pending', 'Preparing', 'Ready for pickup'];
 
 @Component({
     selector: 'app-order-tracking', 
-    imports: [CurrencyPipe, DatePipe, RouterLink ], 
+    imports: [CurrencyPipe, DatePipe, RouterLink, OrderActivityFeed],
     templateUrl: './order-tracking.html',
     styleUrl: './order-tracking.css',
 })
 export class OrderTracking {
     private readonly orders = inject(OrderService); 
 
+    protected readonly guestToken = signal<string | null>(null);
     protected readonly order = signal<OrderResponse | null>(null); 
     protected readonly problem = signal<'invalid-link' | 'signed-out' | 'not-found' | 'unavailable' | null>(null);
 
@@ -41,6 +43,7 @@ export class OrderTracking {
                 this.order.set(null);
                 this.problem.set(null);
                 const token = params.get('token');
+                this.guestToken.set(token);
                 this.confirming.set(false);
                 this.cancelError.set('');
                 const request = token !== null

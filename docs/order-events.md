@@ -23,9 +23,11 @@ The consumer group is `order-activity`. It saves each change to the PostgreSQL `
 
 ## Show the saved activity
 
-With Docker Compose running, sign in and place an order. In the same browser, open `http://localhost:4300/api/orders/42/activity` using your order number in place of `42`. Edit the pending order and refresh the activity page to see the newest event first.
+With Docker Compose running, sign in and place an order. Open **Track order** and leave it open. Edit that order from your account in a second tab. Return to the tracking page and watch for **Order updated** on the next 30-second refresh. Reloading the page shows the history without repeating old notifications.
 
-For a guest, use the token from the private Mailpit link with the [guest activity endpoint](api-endpoints.md#order-activity). Keep the link private.
+To see the API response, open `http://localhost:4300/api/orders/42/activity` using your order number in place of `42`. Edit the pending order and refresh the activity page to see the newest event first.
+
+For a guest, open the private link in Mailpit. Cancel a pending order and look for **Order cancelled** above **Order placed**. The page checks again shortly after cancellation and stops polling the feed once that event arrives. Keep the link private.
 
 The consumer runs in the background, so a new change may take a moment to appear. Earlier orders are not backfilled. With Kafka disabled, the API can still read saved activity but new orders produce no history.
 
