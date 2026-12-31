@@ -16,8 +16,4 @@
 } @else if (!entries()?.length) {
   <p>No activity yet.</p>
 }
-<div role="status" aria-atomic="true">
-  @if (notice()) {
-    <strong class="notice">Order #{{ orderId() }} · {{ notice() }}</strong>
-  }
-</div>
+<app-order-notice />

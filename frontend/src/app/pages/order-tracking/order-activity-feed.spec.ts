@@ -54,9 +54,13 @@ describe('OrderActivityFeed', () => {
     request(0, url).flush([placed]);
     fixture.componentRef.setInput('cancelled', true);
     fixture.detectChanges();
+    expect(page.querySelector('.notice')?.textContent).toContain('Order cancelled');
     request(1200, url).flush([{ ...updated, type: 'ORDER_CANCELLED' }, placed]);
     fixture.detectChanges();
     expect(page.querySelector('.notice')?.textContent).toContain('Order cancelled');
+    vi.advanceTimersByTime(2800);
+    fixture.detectChanges();
+    expect(page.querySelector('.notice')).toBeNull();
     vi.advanceTimersByTime(60_000);
   });
 

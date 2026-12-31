@@ -67,6 +67,7 @@ describe('OrderHistory', () => {
     const { fixture, page, request } = loadHistory();
     request.flush(null, { status: 503, statusText: 'Unavailable' });
     fixture.detectChanges();
+    expect(page.querySelector('.notice')).toBeNull();
     expect(page.querySelector('[role="alert"]')?.textContent).toContain('could not load your orders');
     expect(page.textContent).not.toContain('no current orders');
     expect(page.textContent).not.toContain('No previous orders');
@@ -94,7 +95,7 @@ describe('OrderHistory', () => {
     expect(request.request.method).toBe('DELETE');
     request.flush(null, { status: 204, statusText: 'No Content' });
     fixture.detectChanges();
-    expect(page.textContent).toContain('Order #7 was cancelled.');
+    expect(page.querySelector('.notice')?.textContent).toBe('Order #7 · Order cancelled');
     expect(page.textContent).toContain('You have no current orders.');
   });
 
@@ -120,11 +121,12 @@ describe('OrderHistory', () => {
     click('Yes, cancel order');
     http.expectOne('/api/orders/7').flush(null, { status: 503, statusText: 'Unavailable' });
     fixture.detectChanges();
+    expect(page.querySelector('.notice')).toBeNull();
     expect(page.querySelector('[role="alert"]')?.textContent).toContain('could not cancel your order');
     click('Yes, cancel order');
     http.expectOne('/api/orders/7').flush(null, { status: 204, statusText: 'No Content' });
     fixture.detectChanges();
-    expect(page.textContent).toContain('Order #7 was cancelled.');
+    expect(page.querySelector('.notice')?.textContent).toBe('Order #7 · Order cancelled');
   });
 
   it('asks the customer to sign in if the session ended before cancelling', () => {
@@ -133,6 +135,6 @@ describe('OrderHistory', () => {
     http.expectOne('/api/orders/7').flush(null, { status: 401, statusText: 'Unauthorized' });
     fixture.detectChanges();
     expect(page.querySelector('a[href="/login"]')?.textContent).toContain('Sign in');
-    expect(page.textContent).not.toContain('was cancelled');
+    expect(page.querySelector('.notice')).toBeNull();
   });
 });

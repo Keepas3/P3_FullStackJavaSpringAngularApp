@@ -4,6 +4,7 @@ import com.restaurant.dto.GuestOrderRequest.Item;
 import com.restaurant.dto.OrderRequest;
 import com.restaurant.dto.GuestOrderRequest;
 import com.restaurant.event.OrderEvent;
+import com.restaurant.service.CustomerEmail;
 import com.restaurant.service.GuestOrderService;
 import org.springframework.test.context.event.ApplicationEvents;
 import org.springframework.test.context.event.RecordApplicationEvents;
@@ -46,6 +47,9 @@ class OrderServiceTest {
         orders.cancelOrder(customerId, id);
         assertThrows(IllegalStateException.class, () -> orders.cancelOrder(customerId, id));
 
+        String email = users.findById(customerId).orElseThrow().getEmail();
+        assertEquals(List.of(new CustomerEmail.Cancelled(email, id)),
+                events.stream(CustomerEmail.Cancelled.class).toList());
         assertEquals(List.of(guest.orderId(), id, id, id),
                 events.stream(OrderEvent.class).map(OrderEvent::orderId).toList());
         assertEquals(List.of(OrderEvent.Type.ORDER_CREATED, OrderEvent.Type.ORDER_CREATED,
