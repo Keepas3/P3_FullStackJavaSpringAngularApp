@@ -27,7 +27,7 @@ export class Checkout {
   protected readonly overLimit = computed(() => this.cart.items().some(line => line.quantity > 99));
   protected readonly email = new FormControl('', {
     nonNullable: true,
-    validators: [Validators.required, Validators.email, Validators.maxLength(254)],
+    validators: [Validators.required, Validators.email, Validators.pattern(/@[^@]+\.[a-z0-9-]{2,}$/i), Validators.maxLength(254)],
   });
   protected readonly password = new FormControl('', {
     nonNullable: true,
@@ -36,6 +36,8 @@ export class Checkout {
 
   constructor() {
     if (this.account && this.cart.itemCount()) {
+      const info = this.router.currentNavigation()?.extras.info as { email?: string } | undefined;
+      if (info?.email) this.email.setValue(info.email);
       this.checking.set(true);
       this.accounts.getAccount().subscribe({
         next: user => {
@@ -109,7 +111,14 @@ export class Checkout {
         if (this.cart.items() === submittedItems) this.cart.clear();
         this.router.navigate(['/order-confirmation'], { info: { email, order } });
       },
-      error: response => this.showError(response.status),
+      error: response => {
+        if (!this.account && (response.status === 409 || response.error?.errors?.email)) {
+          this.submitting.set(false);
+          this.email.setErrors(response.status === 409 ? { registered: true } : { email: true });
+          return;
+        }
+        this.showError(response.status);
+      },
     });
   }
 

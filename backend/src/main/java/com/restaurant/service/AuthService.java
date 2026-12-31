@@ -2,6 +2,7 @@ package com.restaurant.service;
 
 import com.restaurant.model.User;
 import com.restaurant.repository.UserRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,7 +12,11 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    private final ApplicationEventPublisher events;
+
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder,
+                       ApplicationEventPublisher events) {
+        this.events = events;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
     }
@@ -26,7 +31,9 @@ public class AuthService {
         user.setName(name.strip());
         user.setEmail(email.strip());
         user.setPasswordHash(passwordEncoder.encode(password));
-        return userRepository.save(user);
+        User saved = userRepository.save(user);
+        events.publishEvent(new CustomerEmail.Registered(saved.getEmail(), saved.getName()));
+        return saved;
     }
     public User login(String email, String password) {
         User user = userRepository.findByEmail(email).orElse(null);

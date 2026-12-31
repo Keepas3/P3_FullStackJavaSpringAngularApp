@@ -1,14 +1,25 @@
 :host { display: grid; gap: 24px; min-width: 0; }
-section { display: grid; gap: 16px; }
+section {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--panel-padding);
+  border: 1px solid var(--divider);
+  border-radius: 12px;
+}
+
+section > a { justify-self: start; }
 
 .card {
   display: grid;
   gap: 12px;
   justify-items: start;
-  padding: var(--panel-padding);
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
+
+.card + .card { padding-top: 16px; border-top: 1px solid var(--divider); }
 
 .heading {
   display: flex;
@@ -48,3 +59,10 @@ button:disabled { opacity: 0.55; cursor: default; }
 
 .past:first-child { padding-top: 6px; }
 .status { color: var(--muted); font-weight: 400; }
+@media (max-width: 600px) {
+  section { padding: 18px; }
+  .heading, .actions { flex-wrap: wrap; }
+  .past { grid-template-columns: 1fr auto; }
+  .past .status { grid-row: 2; }
+  .btn-primary, .btn-secondary { padding-inline: 18px; }
+}

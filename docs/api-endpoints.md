@@ -25,9 +25,11 @@ Registration requires a nonblank name of up to 100 characters, a valid email of 
 
 ### Orders
 
+Guest checkout returns 409 for an email linked to an account. Sign in to continue with the same cart.
+
 | Method | Path | Access | Input | Success |
 | --- | --- | --- | --- | --- |
-| POST | `/api/orders/guest` | Anyone | `email` and `items` | 201 · Order receipt |
+| POST | `/api/orders/guest` | Guest | Unregistered `email` and `items` | 201 · Order receipt |
 | GET | `/api/orders/track/{token}` | Anyone with the private link | Token from the guest email | 200 · Matching order |
 | POST | `/api/orders` | Signed in | `items` | 201 · Order receipt |
 | GET | `/api/orders` | Signed in | No body | 200 · Customer's orders, newest first |

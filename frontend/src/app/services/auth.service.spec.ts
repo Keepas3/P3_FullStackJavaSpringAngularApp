@@ -100,6 +100,27 @@ describe('Customer session', () => {
     http.expectNone('/api/orders/42');
   });
 
+  it('returns a customer to their receipt link after sign-in', async () => {
+    const harness = await RouterTestingHarness.create();
+    const navigation = harness.navigateByUrl('/orders/42');
+    const session = await vi.waitFor(() => http.expectOne('/api/account'));
+    session.flush(null, { status: 401, statusText: 'Unauthorized' });
+    await navigation;
+    const page = harness.routeNativeElement!;
+    for (const input of page.querySelectorAll('input')) {
+      input.value = input.type === 'email' ? customer.email : 'password';
+      input.dispatchEvent(new Event('input'));
+    }
+    page.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+    http.expectOne('/api/menu').flush([]);
+    http.expectOne('/api/login').flush(customer);
+    const restored = await vi.waitFor(() => http.expectOne('/api/account'));
+    restored.flush(customer);
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/orders/42'));
+    harness.fixture.destroy();
+    http.match('/api/orders/42');
+  });
+
   it.each(['/guest-checkout', '/track/example'])('keeps %s public', async path => {
     const harness = await RouterTestingHarness.create(path);
     expect(TestBed.inject(Router).url).toBe(path);

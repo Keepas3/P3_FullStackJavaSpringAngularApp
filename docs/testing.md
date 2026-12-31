@@ -41,9 +41,12 @@ If the email is missing, check that Mailpit was listening on port `1025` when yo
 
 ### Registered checkout
 
-1. Choose **Sign in** and create an account with a new sample email. Refresh and check that the navbar still shows **Account**.
-2. Add an item to the cart, choose **Account checkout** and place the order. Match the confirmation number to the order under **Account**.
+1. Choose **Sign in** and create an account with a new sample email. Check Mailpit for the welcome message. Refresh and check that the navbar still shows **Account**.
+2. Add an item to the cart, choose **Account checkout** and place the order. Match the confirmation number to the order under **Account** and the receipt in Mailpit.
 3. Edit a pending order, change a quantity and save. Check the success message and updated total in order history.
-4. Sign out and open [Account](http://localhost:4200/account) directly. You should land on the sign-in page. [Guest checkout](http://localhost:4200/guest-checkout) should still be accessible.
+4. Choose **Cancel order** on a pending order. Confirm and check that it moves to previous orders.
+5. Sign out and open [Account](http://localhost:4200/account) directly. You should land on the sign-in page. [Guest checkout](http://localhost:4200/guest-checkout) should still be accessible.
+
+6. Add another item and try guest checkout with your registered email. Check that the sign-in prompt appears, the cart stays intact and no new receipt arrives.
 
 For phone, tablet and desktop checks, see the [responsive testing guide](responsive-testing.md).

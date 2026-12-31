@@ -54,7 +54,10 @@
                  [attr.aria-invalid]="email.touched && email.invalid"
                  aria-describedby="email-help">
           <p id="email-help" aria-live="polite">
-            @if (email.touched && email.invalid) {
+            @if (email.hasError('registered')) {
+              <span class="error" role="alert">You already have an account. Please sign in.</span>
+              <a routerLink="/checkout" [info]="{ email: email.value }">Sign in to continue</a>
+            } @else if (email.touched && email.invalid) {
               <span class="error">{{ emailError }}</span>
             } @else {
               We’ll show your order number on the next page.
