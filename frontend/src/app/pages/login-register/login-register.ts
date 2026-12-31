@@ -20,7 +20,10 @@ export class Login {
 
   readonly mode = signal<'login' | 'register'>('login');
   protected readonly submitting = signal(false);
-  private readonly entry = this.router.currentNavigation()?.extras.info as { sessionCheckFailed?: boolean } | undefined;
+  private readonly entry = this.router.currentNavigation()?.extras.info as {
+    sessionCheckFailed?: boolean;
+    trackingOrderId?: string;
+  } | undefined;
   protected readonly error = signal(this.entry?.sessionCheckFailed
     ? 'We could not check your session. Please try again.'
     : '');
@@ -28,7 +31,7 @@ export class Login {
   protected readonly loginForm = new FormGroup({
     email: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.email, Validators.maxLength(254)],
+      validators: [Validators.required, Validators.email, Validators.pattern(/@[^@]+\.[a-z0-9-]{2,}$/i), Validators.maxLength(254)],
     }),
     password: new FormControl('', {
       nonNullable: true,
@@ -43,7 +46,7 @@ export class Login {
     }),
     email: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.email, Validators.maxLength(254)],
+      validators: [Validators.required, Validators.email, Validators.pattern(/@[^@]+\.[a-z0-9-]{2,}$/i), Validators.maxLength(254)],
     }),
     password: new FormControl('', {
       nonNullable: true,
@@ -86,10 +89,20 @@ export class Login {
     this.submitting.set(true);
 
     request.subscribe({
-      next: () => this.router.navigate([this.cart.itemCount() ? '/checkout' : '/account']),
+      next: () => {
+        const orderId = this.entry?.trackingOrderId;
+        if (orderId && this.mode() === 'login') {
+          this.router.navigate(['/orders', orderId]);
+          return;
+        }
+        this.router.navigate([this.cart.itemCount() ? '/checkout' : '/account']);
+      },
       error: (response: HttpErrorResponse) => {
         this.submitting.set(false);
-        if (response.status === 400) this.error.set(badRequestMessage);
+        if (response.status === 400 && response.error?.errors?.email && this.mode() === 'register') {
+          this.registerForm.controls.email.setErrors({ email: true });
+          this.registerForm.controls.email.markAsTouched();
+        } else if (response.status === 400) this.error.set(badRequestMessage);
         else if (response.status === 409 && this.mode() === 'register') {
           const email = this.registerForm.controls.email;
           email.setErrors({ duplicate: true });

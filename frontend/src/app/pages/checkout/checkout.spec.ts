@@ -101,6 +101,27 @@ describe('Checkout', () => {
     expect(localStorage.getItem(CART_STORAGE_KEY)).toBeNull();
   });
 
+  it('keeps the cart and carries an existing email into account checkout', async () => {
+    const cart = TestBed.inject(CartService);
+    cart.addItem({ itemId: 4, name: 'Fries', price: 3.5, category: 'Sides', description: null, imageUrl: null });
+    const fixture = await RouterTestingHarness.create('/guest-checkout');
+    const http = TestBed.inject(HttpTestingController);
+    const page = fixture.routeNativeElement!;
+    const input = page.querySelector('input')!;
+    input.value = 'sam@example.com';
+    input.dispatchEvent(new Event('input'));
+    page.querySelector('button')!.click();
+    http.expectOne('/api/orders/guest').flush(null, { status: 409, statusText: 'Conflict' });
+    fixture.detectChanges();
+    expect(page.textContent).toContain('You already have an account');
+    page.querySelector<HTMLAnchorElement>('a[href="/checkout"]')!.click();
+    await fixture.fixture.whenStable();
+    http.expectOne('/api/account').flush(null, { status: 401, statusText: 'Unauthorized' });
+    fixture.detectChanges();
+    expect(fixture.routeNativeElement!.querySelector<HTMLInputElement>('#login-email')!.value).toBe('sam@example.com');
+    expect(cart.itemCount()).toBe(1);
+  });
+
   it.each([201, 400, 403, 500])('keeps cart and email without a valid receipt (HTTP %i)', async status => {
     const cart = TestBed.inject(CartService);
     cart.addItem({

@@ -32,7 +32,7 @@ strong {
   white-space: nowrap;
 }
 
-p { font-size: 14px; }
+p { font-size: clamp(14px, 1vw, 17px); }
 
 article > button, .quantity { margin-top: auto; }
 article > button { padding-inline: 12px; }

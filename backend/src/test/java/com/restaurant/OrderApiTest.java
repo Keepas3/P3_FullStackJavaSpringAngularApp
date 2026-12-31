@@ -31,12 +31,13 @@ class OrderApiTest {
     @Autowired private OrderService orders;
     @Autowired private MenuItemRepository menu;
 
+    private final String customerEmail = UUID.randomUUID() + "@example.com";
     private Long customerId;
     private MenuItem item;
 
     @BeforeEach
     void setUp() {
-        customerId = accounts.register("Test Customer", UUID.randomUUID() + "@example.com",
+        customerId = accounts.register("Test Customer", customerEmail,
                 "test-password").getUserId();
         item = menu.findAll().get(0);
     }
@@ -82,12 +83,24 @@ class OrderApiTest {
     }
 
     @Test
-    void invalidGuestEmailReturnsBadRequest() throws Exception {
+    void guestCheckoutRequiresRegisteredCustomersToSignIn() throws Exception {
         api.perform(post("/api/orders/guest").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                            {"email":"invalid","items":[{"itemId":%d,"quantity":1}]}
-                            """.formatted(item.getItemId())))
+                            {"email":"%s","items":[{"itemId":%d,"quantity":1}]}
+                            """.formatted(customerEmail.toUpperCase(java.util.Locale.ROOT), item.getItemId())))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("You already have an account. Please sign in."));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"invalid", "test@gmail.comsdasdasd", "test@localhost", "a b@example.com"})
+    void invalidGuestEmailReturnsBadRequest(String email) throws Exception {
+        api.perform(post("/api/orders/guest").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {"email":"%s","items":[{"itemId":%d,"quantity":1}]}
+                            """.formatted(email, item.getItemId())))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.email").isNotEmpty());
     }

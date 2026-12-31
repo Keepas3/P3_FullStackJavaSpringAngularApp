@@ -21,7 +21,7 @@
 
 a {
     color: #1f1f1f;
-    font-size: 16px;
+    font-size: clamp(16px, 1vw, 18px);
     font-weight: 600;
     text-decoration: none;
 }
@@ -32,7 +32,7 @@ a:focus-visible {
 }
 
 .brand {
-    font-size: 32px;
+    font-size: clamp(32px, 2vw, 36px);
     letter-spacing: -0.04em;
     font-weight: 700;
 }

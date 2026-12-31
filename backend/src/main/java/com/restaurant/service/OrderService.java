@@ -11,6 +11,7 @@ import com.restaurant.model.Order;
 import com.restaurant.repository.MenuItemRepository;
 import com.restaurant.repository.OrderRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -27,8 +28,11 @@ public class OrderService {
     private final UserRepository users;
     private final OrderItemRepository lines;
 
+    private final ApplicationEventPublisher events;
+
     public OrderService(OrderRepository orderRepository, MenuItemRepository menuItemRepository,
-                        UserRepository users, OrderItemRepository lines) {
+                        UserRepository users, OrderItemRepository lines, ApplicationEventPublisher events) {
+        this.events = events;
         this.users = users;
         this.lines = lines;
         this.orderRepository = orderRepository;
@@ -78,7 +82,10 @@ public class OrderService {
         Order order = new Order();
         order.setUser(users.findById(userId).orElseThrow());
         order.setEstimatedPickupTime(order.getOrderDate().plus(Duration.ofMinutes(20)));
-        return saveItems(order, request);
+        Order saved = saveItems(order, request);
+        events.publishEvent(new OrderPlaced(saved.getUser().getEmail(), saved.getOrderId(),
+                saved.getTotalPrice(), saved.getEstimatedPickupTime(), "/orders/" + saved.getOrderId()));
+        return saved;
     }
 
     @Transactional

@@ -7,10 +7,8 @@ Customers can order ahead for pickup and pay at the counter. They can check out 
 - Browse featured favorites and a combo on the home page, or filter the full menu by category.
 - Change quantities, remove items and undo a cleared cart. The cart stays saved after a refresh.
 - Review the total and place a pickup order. Spring Boot calculates the final total using menu prices from PostgreSQL.
-- Check out as a guest and open a private tracking link from the confirmation email.
-- Create an account, update personal information, view current and previous orders, and edit pending orders.
-
-Order cancellation is available through the API. The customer-facing cancel button is still in progress.
+- Check out as a guest with an email address and open a private tracking link from the receipt. If you already have an account, sign in to keep the order in your history.
+- Create an account, get a welcome email and manage your profile. You can track orders from your receipts and edit or cancel pending orders.
 
 ## Run it locally
 
@@ -30,7 +28,7 @@ If you already have the project, open your existing folder. Keep each service ru
 
 ## How it fits together
 
-Angular, TypeScript and RxJS handle the pages, cart and API calls. The Java backend uses Spring Boot, Spring Security and Spring Data JPA. Flyway creates the PostgreSQL tables and loads 26 sample menu items. Mailpit captures guest emails locally for testing.
+Angular, TypeScript and RxJS handle the pages, cart and API calls. The Java backend uses Spring Boot, Spring Security and Spring Data JPA. Flyway creates the PostgreSQL tables and loads 26 sample menu items. Mailpit captures welcome emails and order receipts locally for testing.
 
 | Guide | What it covers |
 | --- | --- |

@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.NoSuchElementException;
 
+import com.restaurant.repository.UserRepository;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
@@ -28,14 +29,16 @@ public class GuestOrderService {
      private final MenuItemRepository menuItemRepository;
      private final OrderItemRepository orderItemRepository; 
      private  final OrderService orderService; 
-     private ApplicationEventPublisher events; 
+     private final ApplicationEventPublisher events;
+     private final UserRepository users;
 
     public GuestOrderService(OrderRepository orderRepository,
                              OrderItemRepository orderItemRepository,
                              MenuItemRepository menuItemRepository,
                              OrderService orderService,
                              TrackingTokens trackingTokens,
-                             ApplicationEventPublisher events) {
+                             ApplicationEventPublisher events, UserRepository users) {
+        this.users = users;
         this.orderRepository = orderRepository;
         this.orderItemRepository = orderItemRepository;
         this.menuItemRepository = menuItemRepository;
@@ -48,6 +51,9 @@ public class GuestOrderService {
     // This is a single transaction the order and all of it's items save toghter or not at all
     @Transactional
     public OrderResponse placeOrder(GuestOrderRequest request) {
+      if (users.findByEmail(request.email()).isPresent()) {
+          throw new IllegalStateException("You already have an account. Please sign in.");
+      }
       // the same item listed 2 times becomes one line
       Map<Long, Integer> quantities  = new LinkedHashMap<>(); 
       for (GuestOrderRequest.Item item : request.items()) {
@@ -73,7 +79,8 @@ public class GuestOrderService {
          order.getItems().add(orderItemRepository.save(line));
       }
 
-      events.publishEvent(new GuestOrderPlaced(order.getGuestEmail(), order.getOrderId(), order.getTotalPrice(), order.getEstimatedPickupTime(), token));
+      events.publishEvent(new OrderPlaced(order.getGuestEmail(), order.getOrderId(),
+              order.getTotalPrice(), order.getEstimatedPickupTime(), "/track/" + token));
       return OrderResponse.from(order);
     }
 

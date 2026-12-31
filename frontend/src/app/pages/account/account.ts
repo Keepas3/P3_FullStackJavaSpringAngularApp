@@ -30,7 +30,7 @@ export class Account{
         }), 
         email: new FormControl('', {
             nonNullable: true, 
-            validators: [Validators.required, Validators.email, Validators.maxLength(254)],
+            validators: [Validators.required, Validators.email, Validators.pattern(/@[^@]+\.[a-z0-9-]{2,}$/i), Validators.maxLength(254)],
         }),
     }); 
 
@@ -58,6 +58,9 @@ export class Account{
                 this.saving.set(false); 
                 if (response.status === 401) this.state.set('signed-out'); 
                 else if (response.status === 409) this.error.set('That email is already in use.'); 
+                else if (response.status === 400 && response.error?.errors?.email) {
+                    this.form.controls.email.setErrors({ email: true });
+                }
                 else if (response.status === 400) this.error.set('Check your name and email.'); 
                 else this.error.set('We could not save your changes. Try again.');
             },

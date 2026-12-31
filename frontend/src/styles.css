@@ -8,7 +8,7 @@
   --error: #a12424;
   --primary-hover: #404040;
   --secondary-hover: #f4f4f4;
-  --page-width: 1800px;
+  --page-width: 2048px;
   --page-gutter: clamp(24px, 4vw, 64px);
   --control-radius: 8px;
   --panel-padding: 28px;
@@ -18,6 +18,17 @@ body {
   margin: 0;
   font-family: system-ui, sans-serif;
   background: var(--surface);
+}
+
+/* Share spare height above and below short pages. Long pages scroll normally. */
+router-outlet + * {
+  width: 100%;
+  margin-block: auto;
+}
+
+@media (min-width: 1440px) {
+  body { font-size: clamp(17px, 1.1vw, 19px); }
+  main :is(button, a) { font-size: 17px; }
 }
 
 main {
@@ -35,11 +46,11 @@ main :where(h1, h2, h3) {
 }
 
 main h1 {
-  font-size: clamp(32px, 3.6vw, 44px);
+  font-size: clamp(32px, 3.6vw, 50px);
   margin-bottom: 8px;
 }
 
-main h2 { font-size: 24px; }
+main h2 { font-size: clamp(24px, 1.6vw, 28px); }
 main p { margin: 0; color: var(--muted); }
 
 main a, main button, .btn-primary, .btn-secondary {

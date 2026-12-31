@@ -1,6 +1,6 @@
 main {
   box-sizing: border-box;
-  max-width: 1800px;
+  max-width: var(--page-width);
   padding: 44px clamp(24px, 4vw, 64px) 64px;
   color: #202020;
 }
