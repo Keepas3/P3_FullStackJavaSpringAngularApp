@@ -1,19 +1,21 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { OrderNotice } from '../../../components/order-notice/order-notice';
 import { OrderResponse, OrderService } from '../../../services/order.service';
 
 const FINISHED = ['Completed', 'Cancelled'];
 
 @Component({
   selector: 'app-order-history',
-  imports: [CurrencyPipe, DatePipe, RouterLink],
+  imports: [CurrencyPipe, DatePipe, RouterLink, OrderNotice],
   templateUrl: './order-history.html',
   styleUrl: './order-history.css',
 })
 export class OrderHistory {
+  private readonly notice = viewChild.required(OrderNotice);
   private readonly service = inject(OrderService); 
   private readonly destroyRef = inject(DestroyRef); 
 
@@ -53,11 +55,11 @@ export class OrderHistory {
     if (this.cancelling()) return; 
     this.cancelling.set(true); 
     this.error.set('');
-    this.service.cancelOrder(orderId).subscribe({
+    this.service.cancelOrder(orderId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.orders.update(orders => orders?.map(order => 
           order.orderId === orderId ? { ...order, status: 'Cancelled' } : order) ?? null);
-        this.message.set(`Order #${orderId} was cancelled.`);
+        this.notice().show(orderId, 'Order cancelled');
         this.finishCancel(); 
       }, 
       error: (response: HttpErrorResponse) => {

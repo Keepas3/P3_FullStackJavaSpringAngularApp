@@ -1,5 +1,9 @@
 package com.restaurant;
 
+import com.restaurant.dto.GuestOrderRequest;
+import com.restaurant.repository.MenuItemRepository;
+import com.restaurant.repository.OrderActivityRepository;
+import com.restaurant.service.GuestOrderService;
 import com.restaurant.event.OrderEvent;
 import com.restaurant.event.OrderEventConsumer;
 import org.junit.jupiter.api.Test;
@@ -11,8 +15,12 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -26,6 +34,9 @@ class OrderEventTest {
     @Autowired TransactionTemplate transactions;
     @Autowired ApplicationEventPublisher events;
     @Autowired OrderEventConsumer consumer;
+    @Autowired GuestOrderService guests;
+    @Autowired MenuItemRepository menu;
+    @Autowired OrderActivityRepository activity;
     @MockitoBean KafkaTemplate<String, OrderEvent> kafka;
 
     @Test
@@ -49,10 +60,21 @@ class OrderEventTest {
     }
 
     @Test
+    @Transactional
     @ExtendWith(OutputCaptureExtension.class)
-    void consumerLogsTheActionAndEventId(CapturedOutput output) {
-        var event = OrderEvent.create(42L, OrderEvent.Type.ORDER_CREATED);
-        consumer.consume(event);
-        assertThat(output.getOut()).contains("Consumed ORDER_CREATED for order 42 (event " + event.eventId() + ")");
+    void consumerStoresEachEventOnceAndLogsIt(CapturedOutput output) {
+        Long item = menu.findAll().getFirst().getItemId();
+        Long id = guests.placeOrder(new GuestOrderRequest(UUID.randomUUID() + "@example.com",
+                List.of(new GuestOrderRequest.Item(item, 1)))).orderId();
+        Instant time = Instant.parse("2026-12-30T12:00:00Z");
+        var created = new OrderEvent(UUID.randomUUID(), id, OrderEvent.Type.ORDER_CREATED, time);
+        var cancelled = new OrderEvent(UUID.randomUUID(), id, OrderEvent.Type.ORDER_CANCELLED, time.plusSeconds(60));
+
+        consumer.consume(cancelled);
+        consumer.consume(created);
+        consumer.consume(created);
+
+        assertThat(activity.forOrder(id)).containsExactly(cancelled, created);
+        assertThat(output.getOut()).contains("Consumed ORDER_CREATED for order " + id + " (event " + created.eventId() + ")");
     }
 }

@@ -37,7 +37,8 @@ public class SecurityConfig {
         return http
                     .cors(cors -> cors.configurationSource(corsSource))
                     .authorizeHttpRequests(requests -> requests
-                        .requestMatchers(HttpMethod.GET, "/api/menu", "/api/orders/track/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/menu", "/api/orders/track/*",
+                                "/api/orders/track/*/activity").permitAll()
                         .requestMatchers(HttpMethod.DELETE, "/api/orders/track/*").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/orders/guest").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/register", "/api/login").permitAll()

@@ -38,6 +38,11 @@ describe('OrderTracking', () => {
             if (status === 200) pending.flush(order);
             else pending.flush(null, { status, statusText: 'Test response' });
             fixture.detectChanges();
+            if (status === 200 && wait === 0) {
+                vi.advanceTimersByTime(0);
+                http.expectOne(`/api/orders/track/${value}/activity`).flush([]);
+                fixture.detectChanges();
+            }
         };
         const click = (text: string) => {
             const button = Array.from(page.querySelectorAll('button')).find(b => b.textContent.trim() === text);
@@ -62,15 +67,18 @@ describe('OrderTracking', () => {
         reply('private');
         click('Cancel order');
         vi.advanceTimersByTime(30_000);
+        http.expectOne('/api/orders/track/private/activity').flush([]);
         const stale = http.expectOne({ method: 'GET', url: '/api/orders/track/private' });
         click('Yes, cancel order');
         expect(stale.cancelled).toBe(true);
         const cancellation = http.expectOne({ method: 'DELETE', url: '/api/orders/track/private' });
         expect(page.querySelector('button')?.disabled).toBe(true);
         vi.advanceTimersByTime(30_000);
+        http.expectOne('/api/orders/track/private/activity').flush([]);
         cancellation.flush(null, { status: 204, statusText: 'No Content' });
         fixture.detectChanges();
         expect(page.textContent).toContain('This order was cancelled');
+        expect(page.querySelector('.notice')?.textContent).toBe('Order #7 · Order cancelled');
         expect(page.textContent).not.toContain('Pay at the counter');
         expect(page.querySelector('button')).toBeNull();
         http.verify();
@@ -107,11 +115,15 @@ describe('OrderTracking', () => {
         vi.advanceTimersByTime(0);
         http.expectOne({ method: 'GET', url: '/api/orders/7' }).flush(order);
         fixture.detectChanges();
+        vi.advanceTimersByTime(0);
+        http.expectOne('/api/orders/7/activity').flush([]);
+        fixture.detectChanges();
         click('Cancel order');
         click('Yes, cancel order');
         http.expectOne({ method: 'DELETE', url: '/api/orders/7' }).flush(null);
         fixture.detectChanges();
         expect(page.textContent).toContain('This order was cancelled');
+        expect(page.querySelector('.notice')?.textContent).toBe('Order #7 · Order cancelled');
         http.verify();
     });
 

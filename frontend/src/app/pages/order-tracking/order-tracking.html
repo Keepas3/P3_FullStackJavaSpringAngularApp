@@ -81,6 +81,8 @@
         @if (order.status !== 'Cancelled') {
           <p>Pay at the counter.</p>
         }
+        <app-order-activity-feed [orderId]="order.orderId" [token]="guestToken()"
+                                 [cancelled]="order.status === 'Cancelled'" />
       </aside>
     </div>
   } 

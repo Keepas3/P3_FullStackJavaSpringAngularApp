@@ -1,0 +1,10 @@
+:host {
+  display: block;
+  border-top: 1px solid var(--divider);
+  padding-top: 18px;
+}
+
+ul { margin: 0; padding: 0; list-style: none; }
+li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+li, p { margin-top: 12px; }
+time, p { color: var(--muted); font-size: 14px; }

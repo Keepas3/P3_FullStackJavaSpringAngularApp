@@ -1,0 +1,19 @@
+<h2>Order activity</h2>
+@if (entries()?.length) {
+  <ul>
+    @for (event of entries(); track event.eventId) {
+      <li>
+        <span>{{ labels[event.type] }}</span>
+        <time [attr.datetime]="event.occurredAt">{{ event.occurredAt | date:"MMM d, h:mm a" }}</time>
+      </li>
+    }
+  </ul>
+}
+@if (unavailable()) {
+  <p>Activity is temporarily unavailable. Retrying shortly.</p>
+} @else if (entries() === null) {
+  <p>Loading activity…</p>
+} @else if (!entries()?.length) {
+  <p>No activity yet.</p>
+}
+<app-order-notice />
