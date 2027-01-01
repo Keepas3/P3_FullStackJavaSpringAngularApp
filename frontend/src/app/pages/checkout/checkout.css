@@ -15,7 +15,7 @@ input, button {
   font: inherit;
 }
 
-input { border-radius: var(--control-radius); margin: 6px 0 14px; border: 1px solid #bbb; }
+input { border-radius: var(--control-radius); margin: 6px 0 14px; border: 1px solid var(--border); }
 input[aria-invalid="true"] { border-color: var(--error); }
 .error { color: var(--error); }
 #email-help, aside p { font-size: 15px; }

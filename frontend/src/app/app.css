@@ -23,8 +23,8 @@ app-footer { flex-shrink: 0; }
   margin: auto;
   padding: 12px 16px 12px 12px;
   border-radius: 16px;
-  background: var(--text);
-  color: var(--surface);
+  background: var(--banner-bg);
+  color: var(--banner-text);
   box-shadow: 0 6px 24px #0003;
   font-size: 15px;
 }

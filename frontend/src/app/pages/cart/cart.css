@@ -14,7 +14,7 @@ article {
   align-items: center;
   gap: 16px;
   padding: 20px 0;
-  border-bottom: 1px solid #d9d9d9;
+  border-bottom: 1px solid var(--divider);
 }
 
 article:first-child { padding-top: 0; }
@@ -46,7 +46,7 @@ article button:last-of-type, .cart-actions button {
 .summary p { display: flex; justify-content: space-between; gap: 12px; }
 
 .summary p:has(strong) {
-  border-top: 1px solid #d9d9d9;
+  border-top: 1px solid var(--divider);
   padding-top: 14px;
   color: var(--text);
   font-size: 20px;
