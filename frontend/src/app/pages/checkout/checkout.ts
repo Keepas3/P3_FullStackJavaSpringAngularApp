@@ -1,3 +1,4 @@
+import { saveReceipt, validOrder } from '../../services/receipt';
 import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -100,16 +101,17 @@ export class Checkout {
       : this.orders.placeGuestOrder(email, submittedItems);
     request.subscribe({
       next: order => {
-        if (!order?.orderId || !order.status || !Number.isFinite(order.totalPrice) ||
-            !Number.isFinite(Date.parse(order.estimatedPickupTime)) ||
-            !Array.isArray(order.items) || !order.items.length ||
-            !order.items.every(line => line?.name && line.quantity > 0 && Number.isFinite(line.unitPrice))) {
+        if (!validOrder(order)) {
           this.showError();
           return;
         }
         // Never erase cart edits made while the request was in flight.
         if (this.cart.items() === submittedItems) this.cart.clear();
-        this.router.navigate(['/order-confirmation'], { info: { email, order } });
+        const receipt = { email, order };
+        saveReceipt(receipt, this.account);
+        this.router.navigate(['/order-confirmation'], {
+          info: receipt, state: { receiptId: order.orderId },
+        });
       },
       error: response => {
         if (!this.account && (response.status === 409 || response.error?.errors?.email)) {

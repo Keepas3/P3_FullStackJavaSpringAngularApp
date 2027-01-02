@@ -5,10 +5,12 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
 import { CART_STORAGE_KEY, CartService } from '../../services/cart.service';
+import { RECEIPT_KEY } from '../../services/receipt';
 import { Checkout } from './checkout';
 
 describe('Checkout', () => {
   beforeEach(() => {
+    sessionStorage.removeItem(RECEIPT_KEY);
     localStorage.removeItem(CART_STORAGE_KEY);
     TestBed.configureTestingModule({ providers: [
       provideRouter(routes), provideHttpClient(), provideHttpClientTesting(),
@@ -94,6 +96,7 @@ describe('Checkout', () => {
     expect(confirmation.textContent).toContain('guest@example.com');
     expect(confirmation.querySelector('h1')?.textContent).toContain('Order confirmed');
     expect(confirmation.textContent).toContain('Order #85');
+    expect(JSON.parse(sessionStorage.getItem(RECEIPT_KEY)!).order.orderId).toBe(85);
     expect(confirmation.textContent).toContain('Pending');
     expect(confirmation.textContent).toContain('2 × French Fries');
     expect(confirmation.querySelector('.total')?.textContent).toContain('$8.00');
@@ -260,6 +263,7 @@ describe('Checkout', () => {
     expect(TestBed.inject(Router).url).toBe('/order-confirmation');
     expect(fixture.routeNativeElement?.querySelector('h1')?.textContent).toContain('Order confirmed');
     expect(fixture.routeNativeElement?.textContent).toContain('Order #45');
+    expect(JSON.parse(sessionStorage.getItem(RECEIPT_KEY)!)).toEqual({ orderId: 45 });
     expect(fixture.routeNativeElement?.textContent).toContain('alex@example.com');
     expect(fixture.routeNativeElement?.textContent).toContain('$7.00');
     expect(cart.itemCount()).toBe(0);
