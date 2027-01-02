@@ -1,5 +1,8 @@
 <main class="checkout-page checkout">
-  @if (email && order) {
+  @if (loading()) {
+    <p role="status">Loading your receipt…</p>
+  } @else if (receipt(); as details) {
+    @let order = details.order;
     <section>
       <p class="label">Order #{{ order.orderId }}</p>
       <h1><span aria-hidden="true">&#10003;</span>Order confirmed</h1>
@@ -8,7 +11,7 @@
       <h2 class="label">Estimated pickup</h2>
       <p class="time">{{ order.estimatedPickupTime | date:"MMM d 'at' h:mm a" }}</p>
       <p>Pick up at the counter using your order number.</p>
-      <p class="email">Contact email<br><strong>{{ email }}</strong></p>
+      <p class="email">Contact email<br><strong>{{ details.email }}</strong></p>
 
       <div class="actions">
         <a class="btn-primary" routerLink="/">Back to home</a>
@@ -33,7 +36,7 @@
   } @else {
     <section>
       <h1>Order details unavailable</h1>
-      <p>This page only shows the order immediately after checkout.</p>
+      <p>Check your confirmation email or sign in to view your orders.</p>
       <div class="actions">
         <a class="btn-primary" routerLink="/">Back to home</a>
         <a routerLink="/cart">View cart</a>

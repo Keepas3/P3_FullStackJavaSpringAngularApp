@@ -1,3 +1,4 @@
+import { clearReceipt } from './receipt';
 import { HttpClient, HttpXsrfTokenExtractor } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Observable, switchMap, tap } from 'rxjs';
@@ -33,7 +34,10 @@ export class AuthService {
 
   logout(): Observable<void> {
     return this.http.post<void>('/api/logout', null).pipe(
-      tap(() => this.setCustomer(null))
+      tap(() => {
+        clearReceipt();
+        this.setCustomer(null);
+      })
     );
   }
 

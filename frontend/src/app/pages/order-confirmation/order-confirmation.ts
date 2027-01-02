@@ -1,7 +1,11 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
-import { OrderResponse } from '../../services/order.service';
+import { forkJoin } from 'rxjs';
+import { AccountService } from '../../services/account.service';
+import { OrderService } from '../../services/order.service';
+import { readReceipt, Receipt } from '../../services/receipt';
 
 @Component({
   selector: 'app-order-confirmation',
@@ -10,9 +14,30 @@ import { OrderResponse } from '../../services/order.service';
   styleUrl: './order-confirmation.css',
 })
 export class OrderConfirmation {
-  // Navigation info keeps the email and receipt out of the URL and history.
-  private readonly info = inject(Router).currentNavigation()?.extras.info as
-    { email: string; order: OrderResponse } | undefined;
-  protected readonly email = this.info?.email;
-  protected readonly order = this.info?.order;
+  protected readonly receipt = signal<Receipt | null>(null);
+  protected readonly loading = signal(false);
+
+  constructor() {
+    const extras = inject(Router).currentNavigation()?.extras;
+    // Only restore the receipt belonging to this browser history entry.
+    const saved = (extras?.info as Receipt | undefined) ?? readReceipt(extras?.state?.['receiptId']);
+    if (!saved) return;
+    if ('order' in saved) {
+      this.receipt.set(saved);
+      return;
+    }
+
+    // The server checks that this order belongs to the current session.
+    this.loading.set(true);
+    forkJoin({
+      account: inject(AccountService).getAccount(),
+      order: inject(OrderService).getOrder(String(saved.orderId)),
+    }).pipe(takeUntilDestroyed()).subscribe({
+      next: ({ account, order }) => {
+        this.receipt.set({ email: account.email, order });
+        this.loading.set(false);
+      },
+      error: () => this.loading.set(false),
+    });
+  }
 }
